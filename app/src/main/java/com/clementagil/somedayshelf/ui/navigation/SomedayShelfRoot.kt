@@ -1,6 +1,7 @@
 package com.clementagil.somedayshelf.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import com.clementagil.somedayshelf.core.model.BookFormat
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
 import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
+import com.clementagil.somedayshelf.player.MiniPlayer
 import com.clementagil.somedayshelf.player.PlayerDestination
 import com.clementagil.somedayshelf.reader.paged.ComicReaderViewModel
 import com.clementagil.somedayshelf.reader.paged.PagedReaderDestination
@@ -74,7 +76,8 @@ fun SomedayShelfRoot() {
         // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (showBottomBar) {
+            if (showBottomBar) Column {
+                MiniPlayer(onOpen = { navController.navigate(PlayerRoute(it)) })
                 NavigationBar {
                     topLevelDestinations.forEach { dest ->
                         NavigationBarItem(

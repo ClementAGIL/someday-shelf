@@ -39,5 +39,7 @@ class AudiobookRepository @Inject constructor(
         )
     }
 
+    suspend fun finishIfReading(id: Long) = withContext(io) { dao.finishIfReading(id, System.currentTimeMillis()) }
+
     suspend fun markPlayed(id: Long) = withContext(io) { dao.markPlayed(id, System.currentTimeMillis()) }
 }

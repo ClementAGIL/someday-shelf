@@ -77,6 +77,13 @@
     <string name="player_chapters">Chapitres</string>
     <string name="player_time_left">%1$s restant</string>
 
+    <string name="player_sleep_timer">Minuteur de sommeil</string>
+    <string name="player_sleep_timer_short">Sommeil</string>
+    <string name="player_sleep_minutes">%1$d min</string>
+    <string name="player_sleep_end_of_chapter">Fin du chapitre</string>
+    <string name="player_sleep_off">Désactiver</string>
+    <string name="mini_player_open">Ouvrir le lecteur</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

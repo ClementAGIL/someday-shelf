@@ -142,6 +142,9 @@ interface AudiobookDao {
     @Upsert
     suspend fun upsertProgress(progress: AudiobookProgressEntity)
 
+    @Query("UPDATE audiobook SET status = 'FINISHED', finishedAt = :now WHERE id = :id AND status = 'READING'")
+    suspend fun finishIfReading(id: Long, now: Long)
+
     /** The audiobook played most recently (for system "resume playback"). */
     @Query("SELECT * FROM audiobook_progress ORDER BY updatedAt DESC LIMIT 1")
     suspend fun getMostRecentProgress(): AudiobookProgressEntity?

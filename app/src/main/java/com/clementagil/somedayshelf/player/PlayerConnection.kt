@@ -134,7 +134,17 @@ class PlayerConnection @Inject constructor(
         if (c.currentMediaItem == null) load(audiobookId)
     }
 
-    fun playPause() = withController { c -> if (c.isPlaying) c.pause() else c.play() }
+    fun playPause() = withController { c ->
+        when {
+            c.isPlaying -> c.pause()
+            // A finished book starts over from its first chapter.
+            c.playbackState == Player.STATE_ENDED -> {
+                c.seekTo(0, 0)
+                c.play()
+            }
+            else -> c.play()
+        }
+    }
 
     fun seekBack() = withController { it.seekBack() }
 

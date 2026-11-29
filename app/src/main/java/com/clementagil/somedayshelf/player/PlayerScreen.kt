@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +46,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -62,6 +64,7 @@ import com.clementagil.somedayshelf.core.util.formatClock
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 import com.clementagil.somedayshelf.ui.components.BookCover
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 private val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
@@ -69,20 +72,22 @@ private val SPEEDS = listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
 @Composable
 fun PlayerDestination(onBack: () -> Unit, viewModel: PlayerViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val sleepTimer by viewModel.sleepTimerState.collectAsStateWithLifecycle()
     when {
         !state.isLoaded -> ReaderLoading()
         state.isUnavailable -> ReaderError(R.string.player_error_unavailable, onBack)
-        else -> PlayerScreen(state, viewModel, onBack)
+        else -> PlayerScreen(state, sleepTimer, viewModel, onBack)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlayerScreen(state: PlayerUiState, viewModel: PlayerViewModel, onBack: () -> Unit) {
+private fun PlayerScreen(state: PlayerUiState, sleepTimer: SleepTimerState, viewModel: PlayerViewModel, onBack: () -> Unit) {
     val audiobook = state.audiobook ?: return
     val playback = state.playback
     var showChapters by rememberSaveable { mutableStateOf(false) }
     var showSpeed by rememberSaveable { mutableStateOf(false) }
+    var showSleep by rememberSaveable { mutableStateOf(false) }
     val track = state.tracks.getOrNull(playback.trackIndex)
 
     Scaffold(
@@ -116,6 +121,11 @@ private fun PlayerScreen(state: PlayerUiState, viewModel: PlayerViewModel, onBac
 
             Spacer(Modifier.weight(1f))
             PositionSlider(playback, onSeek = viewModel::seekTo)
+            Text(
+                stringResource(R.string.player_time_left, formatClock(state.totalMs - state.listenedMs)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -149,10 +159,10 @@ private fun PlayerScreen(state: PlayerUiState, viewModel: PlayerViewModel, onBac
                     label = { Text(formatSpeed(playback.speed)) },
                     leadingIcon = { Icon(Icons.Outlined.Speed, contentDescription = stringResource(R.string.player_speed)) },
                 )
-                Text(
-                    stringResource(R.string.player_time_left, formatClock(state.totalMs - state.listenedMs)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                AssistChip(
+                    onClick = { showSleep = true },
+                    label = { Text(sleepTimerLabel(sleepTimer)) },
+                    leadingIcon = { Icon(Icons.Outlined.Bedtime, contentDescription = stringResource(R.string.player_sleep_timer)) },
                 )
                 AssistChip(
                     onClick = { showChapters = true },
@@ -163,6 +173,24 @@ private fun PlayerScreen(state: PlayerUiState, viewModel: PlayerViewModel, onBac
         }
     }
 
+    if (showSleep) {
+        SleepTimerSheet(
+            active = sleepTimer != SleepTimerState.Off,
+            onMinutes = {
+                viewModel.startSleepTimer(it)
+                showSleep = false
+            },
+            onEndOfChapter = {
+                viewModel.sleepAtEndOfChapter()
+                showSleep = false
+            },
+            onCancel = {
+                viewModel.cancelSleepTimer()
+                showSleep = false
+            },
+            onDismiss = { showSleep = false },
+        )
+    }
     if (showSpeed) SpeedSheet(playback.speed, onSelect = viewModel::setSpeed, onDismiss = { showSpeed = false })
     if (showChapters) {
         ChaptersSheet(
@@ -247,6 +275,47 @@ private fun ChaptersSheet(state: PlayerUiState, onSelect: (Int) -> Unit, onDismi
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
+            }
+        }
+    }
+}
+
+/** "Sleep", "End of chapter", or the remaining time ticking every second. */
+@Composable
+private fun sleepTimerLabel(state: SleepTimerState): String = when (state) {
+    SleepTimerState.Off -> stringResource(R.string.player_sleep_timer_short)
+    SleepTimerState.EndOfChapter -> stringResource(R.string.player_sleep_end_of_chapter)
+    is SleepTimerState.Timed -> {
+        val remaining by produceState(state.remainingMs(), state) {
+            while (value > 0) {
+                delay(1_000)
+                value = state.remainingMs()
+            }
+        }
+        formatClock(remaining)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SleepTimerSheet(
+    active: Boolean,
+    onMinutes: (Int) -> Unit,
+    onEndOfChapter: () -> Unit,
+    onCancel: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp)) {
+            Text(stringResource(R.string.player_sleep_timer), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 12.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SleepTimer.PRESET_MINUTES.forEach { minutes ->
+                    AssistChip(onClick = { onMinutes(minutes) }, label = { Text(stringResource(R.string.player_sleep_minutes, minutes)) })
+                }
+                AssistChip(onClick = onEndOfChapter, label = { Text(stringResource(R.string.player_sleep_end_of_chapter)) })
+                if (active) {
+                    AssistChip(onClick = onCancel, label = { Text(stringResource(R.string.player_sleep_off)) })
                 }
             }
         }

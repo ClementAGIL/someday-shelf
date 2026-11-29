@@ -38,7 +38,16 @@ class PlayerViewModel @Inject constructor(
     savedState: SavedStateHandle,
     repository: AudiobookRepository,
     private val connection: PlayerConnection,
+    private val sleepTimer: SleepTimer,
 ) : ViewModel() {
+
+    val sleepTimerState: StateFlow<SleepTimerState> = sleepTimer.state
+
+    fun startSleepTimer(minutes: Int) = sleepTimer.startMinutes(minutes)
+
+    fun sleepAtEndOfChapter() = sleepTimer.startEndOfChapter()
+
+    fun cancelSleepTimer() = sleepTimer.cancel()
 
     private val audiobookId = savedState.toRoute<PlayerRoute>().audiobookId
     private val tracks = MutableStateFlow<List<AudiobookTrackEntity>?>(null)

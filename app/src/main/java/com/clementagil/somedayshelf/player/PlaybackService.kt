@@ -17,6 +17,9 @@ import androidx.media3.session.MediaSessionService
 import com.clementagil.somedayshelf.MainActivity
 import com.clementagil.somedayshelf.core.di.ApplicationScope
 import com.clementagil.somedayshelf.data.AudiobookRepository
+import com.clementagil.somedayshelf.sessions.ReadingSessionTracker
+import com.clementagil.somedayshelf.sessions.ReadingSessionTrackerFactory
+import com.clementagil.somedayshelf.sessions.SessionTarget
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -42,10 +46,16 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var repository: AudiobookRepository
     @Inject lateinit var playlistBuilder: AudiobookPlaylistBuilder
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
+    @Inject lateinit var sessionTrackerFactory: ReadingSessionTrackerFactory
+    @Inject lateinit var sleepTimer: SleepTimer
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
     private var progressTicker: Job? = null
+
+    /** Listening-session tracker of the audiobook currently loaded (one per book). */
+    private var tracker: ReadingSessionTracker? = null
+    private var trackedAudiobookId: Long? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -60,6 +70,7 @@ class PlaybackService : MediaSessionService() {
             .setSeekForwardIncrementMs(SKIP_MS)
             .build()
         player.addListener(PlayerListener(player))
+        enforceSleepTimer(player)
 
         val openApp = PendingIntent.getActivity(
             this,
@@ -76,6 +87,8 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        tracker?.release()
+        tracker = null
         session?.let { s ->
             saveProgress(s.player)
             s.player.release()
@@ -102,12 +115,41 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    /**
+     * Timed mode pauses when the deadline passes; end-of-chapter mode uses ExoPlayer's
+     * pause-at-end-of-item and is cleared once that pause happens.
+     */
+    @OptIn(UnstableApi::class) // pauseAtEndOfMediaItems is stable in practice but still annotated unstable.
+    private fun enforceSleepTimer(player: ExoPlayer) {
+        serviceScope.launch {
+            sleepTimer.state.collectLatest { state ->
+                player.pauseAtEndOfMediaItems = state is SleepTimerState.EndOfChapter
+                if (state is SleepTimerState.Timed) {
+                    delay(state.remainingMs())
+                    player.pause()
+                    sleepTimer.cancel()
+                }
+            }
+        }
+    }
+
+    private fun trackerFor(audiobookId: Long): ReadingSessionTracker {
+        if (trackedAudiobookId != audiobookId) {
+            tracker?.release()
+            tracker = sessionTrackerFactory.create(SessionTarget.Audiobook(audiobookId))
+            trackedAudiobookId = audiobookId
+        }
+        return requireNotNull(tracker)
+    }
+
     private inner class PlayerListener(private val player: Player) : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             progressTicker?.cancel()
+            val audiobookId = player.currentMediaItem?.mediaId?.let(MediaIds::audiobookIdOf)
             if (isPlaying) {
-                player.currentMediaItem?.mediaId?.let(MediaIds::audiobookIdOf)?.let { id ->
+                audiobookId?.let { id ->
                     serviceScope.launch { repository.markPlayed(id) }
+                    trackerFor(id).start()
                 }
                 progressTicker = serviceScope.launch {
                     while (isActive) {
@@ -116,8 +158,20 @@ class PlaybackService : MediaSessionService() {
                     }
                 }
             } else {
+                tracker?.stop()
                 saveProgress(player)
             }
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) sleepTimer.cancel()
+        }
+
+        /** The last track ended: the audiobook is finished (only moves books from Reading now). */
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState != Player.STATE_ENDED || player.hasNextMediaItem()) return
+            val id = player.currentMediaItem?.mediaId?.let(MediaIds::audiobookIdOf) ?: return
+            serviceScope.launch { repository.finishIfReading(id) }
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = saveProgress(player)
