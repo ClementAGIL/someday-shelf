@@ -15,3 +15,5 @@ import kotlinx.serialization.Serializable
 
 /** [format] is a [com.clementagil.somedayshelf.core.model.BookFormat] name; it selects the reader. */
 @Serializable data class ReaderRoute(val bookId: Long, val format: String)
+
+@Serializable data class PlayerRoute(val audiobookId: Long)

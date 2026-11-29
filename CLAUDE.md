@@ -64,6 +64,10 @@ Every feature in the plan (§4) goes through these steps, in order:
   (launch with `adb shell am start -n com.clementagil.somedayshelf.debug/com.clementagil.somedayshelf.MainActivity`).
 - Shell gotchas: in Git Bash, set `MSYS_NO_PATHCONV=1` for `adb shell` commands that take `/sdcard/...` paths.
   The Bash tool collapses `\\` in heredocs, so write any file that contains backslashes with the Write tool.
+- **The test phone is the user's personal phone.** Send every tap, swipe or key press through a helper that first checks that
+  `com.clementagil.somedayshelf` has window focus (`dumpsys window | grep mCurrentFocus`) and aborts otherwise. Never send raw
+  `adb shell input` coordinates "as a fallback": a mis-sequenced Back once landed a tap on the home screen and opened the Clock app.
+  System UI that the app opens itself (folder picker, permission dialogs) is the only allowed exception.
 - Test content for device checks (public-domain EPUB/PDF/LibriVox MP3) is pushed to
   `/sdcard/Download/SomedayShelfTest/` on the device, and never committed.
 
@@ -192,7 +196,7 @@ ui/        theme, shared components, navigation host
 - [x] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
 - [x] 10. `feat(reader)`: CBZ reader (Readium parsing, shared Compose paged reader with PDF), progress + sessions
 - [x] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
-- [ ] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
+- [x] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
       chapter list (clamp a stored track index after a rescan shrank the list), position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
 - [ ] 13. `feat(player)`: sleep timer, mini-player on main screens, listening sessions, finished detection
 - [ ] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System

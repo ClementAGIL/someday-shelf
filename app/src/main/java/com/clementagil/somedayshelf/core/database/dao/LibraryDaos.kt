@@ -142,6 +142,17 @@ interface AudiobookDao {
     @Upsert
     suspend fun upsertProgress(progress: AudiobookProgressEntity)
 
+    /** The audiobook played most recently (for system "resume playback"). */
+    @Query("SELECT * FROM audiobook_progress ORDER BY updatedAt DESC LIMIT 1")
+    suspend fun getMostRecentProgress(): AudiobookProgressEntity?
+
+    /** Starting playback moves the audiobook to Reading now and stamps first/last played. */
+    @Query(
+        "UPDATE audiobook SET lastPlayedAt = :now, firstPlayedAt = COALESCE(firstPlayedAt, :now), " +
+            "status = CASE WHEN status = 'UNREAD' THEN 'READING' ELSE status END WHERE id = :id",
+    )
+    suspend fun markPlayed(id: Long, now: Long)
+
     /** Listened time per audiobook: full duration of the tracks before the current one + position. */
     @Query(
         "SELECT p.audiobookId AS audiobookId, p.positionMs + COALESCE((SELECT SUM(t.durationMs) FROM audiobook_track t " +

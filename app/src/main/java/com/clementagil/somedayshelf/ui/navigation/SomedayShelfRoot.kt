@@ -34,6 +34,7 @@ import com.clementagil.somedayshelf.core.model.BookFormat
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
 import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
+import com.clementagil.somedayshelf.player.PlayerDestination
 import com.clementagil.somedayshelf.reader.paged.ComicReaderViewModel
 import com.clementagil.somedayshelf.reader.paged.PagedReaderDestination
 import com.clementagil.somedayshelf.reader.pdf.PdfReaderViewModel
@@ -101,12 +102,16 @@ fun SomedayShelfRoot() {
             composable<LibraryRoute> {
                 LibraryDestination(
                     onManageFolders = { navController.navigate(FoldersRoute) },
-                    canOpen = { it is LibraryItem.Ebook && it.book.format in READABLE_FORMATS },
+                    canOpen = { it !is LibraryItem.Ebook || it.book.format in READABLE_FORMATS },
                     onOpen = { item ->
-                        if (item is LibraryItem.Ebook) navController.navigate(ReaderRoute(item.id, item.book.format.name))
+                        when (item) {
+                            is LibraryItem.Ebook -> navController.navigate(ReaderRoute(item.id, item.book.format.name))
+                            is LibraryItem.Audio -> navController.navigate(PlayerRoute(item.id))
+                        }
                     },
                 )
             }
+            composable<PlayerRoute> { PlayerDestination(onBack = { navController.popBackStack() }) }
             composable<ReaderRoute> { entry ->
                 val onBack: () -> Unit = { navController.popBackStack() }
                 when (entry.toRoute<ReaderRoute>().format) {

@@ -64,6 +64,19 @@
     <string name="reader_settings_page_sepia">Sépia</string>
     <string name="reader_settings_page_black">Noir</string>
 
+    <!-- Player -->
+    <string name="player_error_unavailable">Ce livre audio n’est plus disponible. Vérifiez que ses fichiers sont toujours dans votre dossier.</string>
+    <string name="player_chapter_number">Chapitre %1$d</string>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_back_30">Reculer de 30 secondes</string>
+    <string name="player_forward_30">Avancer de 30 secondes</string>
+    <string name="player_previous_chapter">Chapitre précédent</string>
+    <string name="player_next_chapter">Chapitre suivant</string>
+    <string name="player_speed">Vitesse de lecture</string>
+    <string name="player_chapters">Chapitres</string>
+    <string name="player_time_left">%1$s restant</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

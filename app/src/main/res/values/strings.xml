@@ -66,6 +66,19 @@
     <string name="reader_settings_page_sepia">Sepia</string>
     <string name="reader_settings_page_black">Black</string>
 
+    <!-- Player -->
+    <string name="player_error_unavailable">This audiobook is no longer available. Check that its files are still in your library folder.</string>
+    <string name="player_chapter_number">Chapter %1$d</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_back_30">Back 30 seconds</string>
+    <string name="player_forward_30">Forward 30 seconds</string>
+    <string name="player_previous_chapter">Previous chapter</string>
+    <string name="player_next_chapter">Next chapter</string>
+    <string name="player_speed">Playback speed</string>
+    <string name="player_chapters">Chapters</string>
+    <string name="player_time_left">%1$s left</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 
