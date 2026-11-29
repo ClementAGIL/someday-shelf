@@ -37,6 +37,7 @@ import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
 import com.clementagil.somedayshelf.reader.paged.ComicReaderViewModel
 import com.clementagil.somedayshelf.reader.paged.PagedReaderDestination
 import com.clementagil.somedayshelf.reader.pdf.PdfReaderViewModel
+import com.clementagil.somedayshelf.reader.txt.TxtReaderDestination
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
 import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
@@ -58,8 +59,8 @@ private val topLevelDestinations = listOf(
 private fun NavDestination?.isIn(routeClass: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(routeClass) } == true
 
-/** Ebook formats that have a reader so far. */
-private val READABLE_FORMATS = setOf(BookFormat.EPUB, BookFormat.PDF, BookFormat.CBZ)
+/** Ebook formats that have a reader. */
+private val READABLE_FORMATS = BookFormat.entries.toSet()
 
 @Composable
 fun SomedayShelfRoot() {
@@ -111,6 +112,7 @@ fun SomedayShelfRoot() {
                 when (entry.toRoute<ReaderRoute>().format) {
                     BookFormat.PDF.name -> PagedReaderDestination(hiltViewModel<PdfReaderViewModel>(), onBack)
                     BookFormat.CBZ.name -> PagedReaderDestination(hiltViewModel<ComicReaderViewModel>(), onBack)
+                    BookFormat.TXT.name -> TxtReaderDestination(onBack)
                     else -> EpubReaderDestination(onBack)
                 }
             }

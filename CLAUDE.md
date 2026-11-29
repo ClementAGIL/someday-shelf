@@ -117,8 +117,12 @@ ui/        theme, shared components, navigation host
    zip-traversal risk. Pages are decoded with subsampling (`ComicPageSource`) and shown in the same Compose pager as PDF
    (`reader/paged`: `PageSource`, `PagedReaderViewModel`, `PagedReaderDestination`). Readium's `ImageNavigatorFragment` was
    tried and rejected: its PhotoView pages swallow swipe gestures when hosted in Compose. CBR is out of scope (it would need a RAR library).
-3. **TXT**: our own Compose reader, paginated with `TextMeasurer`. The position is stored as a character offset in
-   `progressLocator`, so it survives font-size changes. Files over 10 MB are rejected at import.
+3. **TXT**: our own Compose reader. `TxtPaginator` measures bounded chunks with `TextMeasurer`. Pages start at line starts,
+   and paging backward re-measures the text before the current page. The position is a character offset in `progressLocator`,
+   so it survives font-size changes. The text is decoded as UTF-8, falling back to Windows-1252, and BOM and CR line endings are normalized.
+   **Hard-wrapped text** (Gutenberg style, most lines 55–80 characters) is unwrapped within paragraphs by `HardWrapUnwrapper`. Offsets refer to the
+   unwrapped text, so changing that heuristic shifts saved TXT positions. For stats, a "page" is a virtual 1,500-character page.
+   Files over 10 MB are rejected at import and read with a bounded buffer. OpenDyslexic is loaded from Readium's bundled assets.
 4. **Language**: `AppCompatDelegate.setApplicationLocales` is the **only** source of truth,
    persisted through `autoStoreLocales` (API < 33) or the system (API 33+). The spec says to also store it in DataStore,
    but we deliberately don't: a second copy would drift as soon as the user changes the per-app language in system settings.
@@ -187,7 +191,7 @@ ui/        theme, shared components, navigation host
 - [x] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
 - [x] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
 - [x] 10. `feat(reader)`: CBZ reader (Readium parsing, shared Compose paged reader with PDF), progress + sessions
-- [ ] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
+- [x] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
 - [ ] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
       chapter list (clamp a stored track index after a rescan shrank the list), position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
 - [ ] 13. `feat(player)`: sleep timer, mini-player on main screens, listening sessions, finished detection
