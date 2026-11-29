@@ -69,6 +69,9 @@ interface BookDao {
 
     @Query("DELETE FROM book WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM book WHERE folderId = :folderId")
+    suspend fun deleteForFolder(folderId: Long)
 }
 
 @Dao
@@ -115,6 +118,9 @@ interface AudiobookDao {
 
     @Query("DELETE FROM audiobook WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM audiobook WHERE folderId = :folderId")
+    suspend fun deleteForFolder(folderId: Long)
 
     @Query("SELECT * FROM audiobook_progress WHERE audiobookId = :audiobookId")
     suspend fun getProgress(audiobookId: Long): AudiobookProgressEntity?

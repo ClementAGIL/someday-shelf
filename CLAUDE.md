@@ -40,6 +40,7 @@ Every feature in the plan (§4) goes through these steps, in order:
 - MVVM + Repository. Composables receive state and lambdas and never touch a DAO, a Context-based API or a player directly.
   ViewModels expose `StateFlow<UiState>`. Repositories own all I/O, and that I/O runs on injected dispatchers.
 - Every user-visible string goes in `res/values/strings.xml` **and** `res/values-fr/strings.xml`. Never hardcode a string.
+  In French use the typographic apostrophe `’` (correct typography, and it needs no escaping), plus `…` and a space before `: ; ? !`.
 - Hilt for DI, and no manual singletons.
 - No unit tests for now (user decision). Keep the code testable anyway: pure logic (streak, XP, stats bucketing, phrase selection, personality) lives in plain classes with no Android dependency.
 - **Room schema changes always ship with a migration.** The user installs on a real phone throughout development, so a destructive migration would wipe their library and stats. Schemas are exported to `app/schemas/`.
@@ -118,7 +119,8 @@ ui/        theme, shared components, navigation host
    because periodic work can't be anchored to a clock time. On fire it checks the enabled days and smart suppression (the user already read today),
    picks the copy from the phrase pool, and reschedules itself. `POST_NOTIFICATIONS` is requested when the reminder is enabled (API 33+).
 6. **Audiobook grouping**: every folder that directly contains audio files is one `Audiobook`, with tracks sorted by
-   track-number tag, then by natural filename order. A loose audio file in the root folder becomes its own audiobook.
+   track-number tag, then by natural filename order. A loose audio file in the root folder becomes its own audiobook,
+   and so does **every `.m4b`**: an M4B is a complete book by convention, and people often keep many of them in one directory.
    Title/author come from the album/artist tags, falling back to the folder name.
 7. **M4B chapters as virtual tracks**: `AudiobookTrack` gets extra `startOffsetMs` / `endOffsetMs` columns, which aren't in the spec.
    Several tracks can share one `filePath`, and playback uses `MediaItem.ClippingConfiguration`. Chapters come from a
@@ -157,7 +159,7 @@ ui/        theme, shared components, navigation host
       Material 3 theme (light/dark/system, wired to a default for now), navigation shell (Library / Stats / Shelf / Settings),
       en/fr string skeleton, locale config, launcher icon
 - [x] 2. `feat(data)`: Room database with every entity, DAOs, exported schema v1, DataStore settings repository
-- [ ] 3. `feat(library)`: SAF folder picker + persisted permissions (reject folders nested in or containing an existing one), scanner `CoroutineWorker` (recursive scan,
+- [x] 3. `feat(library)`: SAF folder picker + persisted permissions (reject folders nested in or containing an existing one), scanner `CoroutineWorker` (recursive scan,
       add/update/mark missing, audiobook grouping), rescan, folder management
 - [ ] 4. `feat(library)`: metadata & cover extraction. EPUB/CBZ via Readium (title, author, subjects, cover); PDF filename + first page;
       audio tags, embedded art, duration, M4B chapter parsing into virtual tracks

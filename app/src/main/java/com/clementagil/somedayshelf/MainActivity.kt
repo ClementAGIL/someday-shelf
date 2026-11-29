@@ -5,9 +5,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.clementagil.somedayshelf.data.LibraryRepository
 import com.clementagil.somedayshelf.ui.navigation.SomedayShelfRoot
 import com.clementagil.somedayshelf.ui.theme.SomedayShelfTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Single activity. It extends [AppCompatActivity] rather than ComponentActivity because
@@ -16,10 +18,17 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    @Inject lateinit var libraryRepository: LibraryRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            // Pick up files added or removed while the app was closed; keeps an already queued scan.
+            libraryRepository.requestScan(replaceRunning = false)
+        }
         setContent {
             SomedayShelfTheme {
                 SomedayShelfRoot()

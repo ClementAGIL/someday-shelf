@@ -9,4 +9,29 @@
     <string name="nav_settings">Settings</string>
 
     <string name="placeholder_coming_soon">Coming soon</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_remove">Remove</string>
+
+    <!-- Library -->
+    <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
+
+    <!-- Library folders -->
+    <string name="folders_title">Library folders</string>
+    <string name="folders_add">Add folder</string>
+    <string name="folders_rescan">Rescan folders</string>
+    <string name="folders_empty">No folders yet. Pick a folder with EPUB, PDF, CBZ, TXT or audio files; subfolders are included.</string>
+    <string name="folders_added">Folder added, scanning…</string>
+    <string name="folders_reconnected">Access restored, rescanning…</string>
+    <string name="folders_overlapping">This folder is inside (or contains) a folder already in your library.</string>
+    <string name="folders_error">Could not get access to this folder.</string>
+    <string name="folders_access_lost">Access lost: pick the folder again to reconnect</string>
+    <string name="folders_reconnect">Reconnect</string>
+    <string name="folders_scanned_just_now">Scanned just now</string>
+    <string name="folders_never_scanned">Not scanned yet</string>
+    <string name="folders_last_scanned">Scanned %1$s</string>
+    <string name="folders_remove_title">Remove folder?</string>
+    <string name="folders_remove_message">Its books and audiobooks leave your library. Your files are not deleted and your reading stats are kept.</string>
 </resources>

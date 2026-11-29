@@ -1,0 +1,34 @@
+package com.clementagil.somedayshelf.core.util
+
+/**
+ * Case-insensitive comparator that orders embedded numbers by value, so "Chapter 2" < "Chapter 10".
+ * Used to order multi-file audiobook tracks named like LibriVox releases.
+ */
+object NaturalOrderComparator : Comparator<String> {
+    override fun compare(a: String, b: String): Int {
+        var i = 0
+        var j = 0
+        while (i < a.length && j < b.length) {
+            val ca = a[i]
+            val cb = b[j]
+            if (ca.isDigit() && cb.isDigit()) {
+                val startA = i
+                val startB = j
+                while (i < a.length && a[i].isDigit()) i++
+                while (j < b.length && b[j].isDigit()) j++
+                val numA = a.substring(startA, i).trimStart('0')
+                val numB = b.substring(startB, j).trimStart('0')
+                // Longer digit run (without leading zeros) is the larger number; avoids overflow.
+                if (numA.length != numB.length) return numA.length - numB.length
+                val cmp = numA.compareTo(numB)
+                if (cmp != 0) return cmp
+            } else {
+                val cmp = ca.lowercaseChar().compareTo(cb.lowercaseChar())
+                if (cmp != 0) return cmp
+                i++
+                j++
+            }
+        }
+        return (a.length - i) - (b.length - j)
+    }
+}

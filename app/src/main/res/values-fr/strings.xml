@@ -7,4 +7,29 @@
     <string name="nav_settings">Réglages</string>
 
     <string name="placeholder_coming_soon">Bientôt disponible</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_remove">Retirer</string>
+
+    <!-- Library -->
+    <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
+
+    <!-- Library folders -->
+    <string name="folders_title">Dossiers de la bibliothèque</string>
+    <string name="folders_add">Ajouter un dossier</string>
+    <string name="folders_rescan">Réanalyser les dossiers</string>
+    <string name="folders_empty">Aucun dossier pour l’instant. Choisissez un dossier contenant des fichiers EPUB, PDF, CBZ, TXT ou audio ; les sous-dossiers sont inclus.</string>
+    <string name="folders_added">Dossier ajouté, analyse en cours…</string>
+    <string name="folders_reconnected">Accès rétabli, nouvelle analyse…</string>
+    <string name="folders_overlapping">Ce dossier est inclus dans (ou contient) un dossier déjà présent dans votre bibliothèque.</string>
+    <string name="folders_error">Impossible d’accéder à ce dossier.</string>
+    <string name="folders_access_lost">Accès perdu : choisissez à nouveau le dossier pour le reconnecter</string>
+    <string name="folders_reconnect">Reconnecter</string>
+    <string name="folders_scanned_just_now">Analysé à l’instant</string>
+    <string name="folders_never_scanned">Pas encore analysé</string>
+    <string name="folders_last_scanned">Analysé %1$s</string>
+    <string name="folders_remove_title">Retirer le dossier ?</string>
+    <string name="folders_remove_message">Ses livres et livres audio quittent votre bibliothèque. Vos fichiers ne sont pas supprimés et vos statistiques sont conservées.</string>
 </resources>

@@ -26,6 +26,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.library.LibraryDestination
+import com.clementagil.somedayshelf.library.folders.FoldersDestination
 import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
 
@@ -80,7 +82,8 @@ fun SomedayShelfRoot() {
             startDestination = LibraryRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<LibraryRoute> { PlaceholderScreen(R.string.nav_library) }
+            composable<LibraryRoute> { LibraryDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
+            composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
             composable<StatsRoute> { PlaceholderScreen(R.string.nav_stats) }
             composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }
             composable<SettingsRoute> { PlaceholderScreen(R.string.nav_settings) }
