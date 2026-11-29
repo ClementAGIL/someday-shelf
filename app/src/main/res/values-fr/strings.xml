@@ -94,6 +94,19 @@
     <string name="settings_library">Bibliothèque</string>
     <string name="settings_version">Someday Shelf %1$s</string>
 
+    <!-- Reminder -->
+    <string name="settings_reminder">Rappel quotidien</string>
+    <string name="settings_reminder_enable">Me rappeler de lire</string>
+    <string name="settings_reminder_description">Un petit coup de pouce par jour, vers l’heure choisie.</string>
+    <string name="settings_reminder_time">Heure</string>
+    <string name="settings_reminder_days">Jours</string>
+    <string name="settings_reminder_no_days">Choisissez au moins un jour, sinon aucun rappel ne sera envoyé.</string>
+    <string name="settings_reminder_smart">Ne pas rappeler si j’ai déjà lu</string>
+    <string name="settings_reminder_smart_description">Aucun rappel les jours où vous avez déjà lu ou écouté.</string>
+    <string name="settings_reminder_permission_denied">Les notifications sont bloquées pour Someday Shelf. Autorisez-les dans les réglages du téléphone pour recevoir les rappels.</string>
+    <string name="reminder_channel_name">Rappel de lecture quotidien</string>
+    <string name="reminder_channel_description">Un rappel par jour pour reprendre votre livre.</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

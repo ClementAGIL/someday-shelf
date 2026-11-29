@@ -18,11 +18,15 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -43,7 +47,14 @@ fun SettingsDestination(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_settings)) }) }) { padding ->
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val permissionDenied = stringResource(R.string.settings_reminder_permission_denied)
+
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_settings)) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             SectionTitle(R.string.settings_appearance)
             Column(Modifier.selectableGroup()) {
@@ -79,6 +90,18 @@ fun SettingsDestination(
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
+            settings?.let { current ->
+                ReminderSettings(
+                    settings = current,
+                    onEnabledChange = viewModel::setReminderEnabled,
+                    onTimeChange = viewModel::setReminderTime,
+                    onDayToggle = viewModel::toggleReminderDay,
+                    onSmartSuppressionChange = viewModel::setSmartSuppression,
+                    onPermissionDenied = { scope.launch { snackbarHostState.showSnackbar(permissionDenied) } },
+                )
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            }
 
             SectionTitle(R.string.settings_library)
             ListItem(

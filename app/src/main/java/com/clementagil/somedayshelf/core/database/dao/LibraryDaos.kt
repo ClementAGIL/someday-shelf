@@ -71,6 +71,9 @@ interface BookDao {
     )
     suspend fun markOpened(id: Long, now: Long)
 
+    @Query("SELECT * FROM book WHERE status = 'READING' AND isMissing = 0 ORDER BY lastOpenedAt DESC LIMIT 1")
+    suspend fun mostRecentInProgress(): BookEntity?
+
     /** Automatic completion only applies to books on the Reading now shelf. */
     @Query("UPDATE book SET status = 'FINISHED', finishedAt = :now WHERE id = :id AND status = 'READING'")
     suspend fun finishIfReading(id: Long, now: Long)
@@ -141,6 +144,9 @@ interface AudiobookDao {
 
     @Upsert
     suspend fun upsertProgress(progress: AudiobookProgressEntity)
+
+    @Query("SELECT * FROM audiobook WHERE status = 'READING' AND isMissing = 0 ORDER BY lastPlayedAt DESC LIMIT 1")
+    suspend fun mostRecentInProgress(): AudiobookEntity?
 
     @Query("UPDATE audiobook SET status = 'FINISHED', finishedAt = :now WHERE id = :id AND status = 'READING'")
     suspend fun finishIfReading(id: Long, now: Long)

@@ -134,6 +134,10 @@ ui/        theme, shared components, navigation host
    `OneTimeWorkRequest` with `initialDelay` set to the next enabled day/time (unique work, `REPLACE` on settings change),
    because periodic work can't be anchored to a clock time. On fire it checks the enabled days and smart suppression (the user already read today),
    picks the copy from the phrase pool, and reschedules itself. `POST_NOTIFICATIONS` is requested when the reminder is enabled (API 33+).
+   A reminder more than 2 h off its scheduled time (phone off, Doze) is skipped. It's rescheduled on settings changes, at app start and after every run.
+   Tapping it opens the most recent in-progress book or audiobook (`DeepLinks`: validated extras on `MainActivity`).
+   Known limitation: on API < 33 the worker's application context may use the system language rather than the in-app one.
+   Device testing: WorkManager jobs live in a namespace, so force-run them with `cmd jobscheduler run -f -n androidx.work.systemjobscheduler <pkg> <id>`.
 6. **Audiobook grouping**: every folder that directly contains audio files is one `Audiobook`, with tracks sorted by
    track-number tag, then by natural filename order. A loose audio file in the root folder becomes its own audiobook,
    and so does **every `.m4b`**: an M4B is a complete book by convention, and people often keep many of them in one directory.
@@ -200,7 +204,7 @@ ui/        theme, shared components, navigation host
       chapter list (clamp a stored track index after a rescan shrank the list), position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
 - [x] 13. `feat(player)`: sleep timer, mini-player on main screens, listening sessions, finished detection
 - [x] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System
-- [ ] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),
+- [x] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),
       permission flow, tap opens the current book
 - [ ] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
 - [ ] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,

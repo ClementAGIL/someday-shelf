@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phrase pools for notifications and recaps (see RecapPhraseSelector). Keep placeholders in sync with values-fr. -->
+<resources>
+    <!-- No placeholders. -->
+    <string-array name="phrases_reminder_generic">
+        <item>Your next book is waiting 📖</item>
+        <item>Ten quiet minutes with a book?</item>
+        <item>15 minutes today keeps the streak alive 🔥</item>
+        <item>Someday could be today. Pick a book.</item>
+        <item>A chapter before bed?</item>
+        <item>Your shelf misses you.</item>
+        <item>Swap a scroll for a story today.</item>
+        <item>Pages beat feeds. Time for a few.</item>
+    </string-array>
+
+    <!-- %1$s = title of the book or audiobook in progress. -->
+    <string-array name="phrases_reminder_in_progress">
+        <item>%1$s is waiting for you 📖</item>
+        <item>Ready for the next chapter of %1$s?</item>
+        <item>Pick up %1$s where you left off.</item>
+        <item>A few pages of %1$s today?</item>
+        <item>%1$s won\'t read itself. 15 minutes?</item>
+        <item>How does %1$s continue? Find out tonight.</item>
+    </string-array>
+</resources>

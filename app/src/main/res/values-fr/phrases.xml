@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="phrases_reminder_generic">
+        <item>Votre prochain livre vous attend 📖</item>
+        <item>Dix minutes au calme avec un livre ?</item>
+        <item>15 minutes aujourd’hui et la série continue 🔥</item>
+        <item>« Un jour » pourrait être aujourd’hui. Choisissez un livre.</item>
+        <item>Un chapitre avant de dormir ?</item>
+        <item>Votre étagère s’ennuie de vous.</item>
+        <item>Troquez un scroll contre une histoire aujourd’hui.</item>
+        <item>Les pages valent mieux que les fils d’actu. Quelques-unes ?</item>
+    </string-array>
+
+    <string-array name="phrases_reminder_in_progress">
+        <item>%1$s vous attend 📖</item>
+        <item>Prêt·e pour le chapitre suivant de %1$s ?</item>
+        <item>Reprenez %1$s là où vous l’avez laissé.</item>
+        <item>Quelques pages de %1$s aujourd’hui ?</item>
+        <item>%1$s ne va pas se lire tout seul. 15 minutes ?</item>
+        <item>Que se passe-t-il ensuite dans %1$s ? Réponse ce soir.</item>
+    </string-array>
+</resources>

@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
@@ -72,6 +74,15 @@ fun SomedayShelfRoot() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = topLevelDestinations.any { currentDestination.isIn(it.routeClass) }
+
+    val deepLink by DeepLinks.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(deepLink) {
+        when (val link = deepLink ?: return@LaunchedEffect) {
+            is DeepLink.Book -> navController.navigate(ReaderRoute(link.bookId, link.format))
+            is DeepLink.Audiobook -> navController.navigate(PlayerRoute(link.audiobookId))
+        }
+        DeepLinks.consumed()
+    }
 
     Scaffold(
         // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
