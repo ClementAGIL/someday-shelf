@@ -156,8 +156,8 @@ ui/        theme, shared components, navigation host
 - [x] 1. `chore`: project scaffold. Gradle wrapper, version catalog, Hilt application, `AppCompatActivity` + Compose,
       Material 3 theme (light/dark/system, wired to a default for now), navigation shell (Library / Stats / Shelf / Settings),
       en/fr string skeleton, locale config, launcher icon
-- [ ] 2. `feat(data)`: Room database with every entity, DAOs, exported schema v1, DataStore settings, repositories skeleton
-- [ ] 3. `feat(library)`: SAF folder picker + persisted permissions, scanner `CoroutineWorker` (recursive scan,
+- [x] 2. `feat(data)`: Room database with every entity, DAOs, exported schema v1, DataStore settings repository
+- [ ] 3. `feat(library)`: SAF folder picker + persisted permissions (reject folders nested in or containing an existing one), scanner `CoroutineWorker` (recursive scan,
       add/update/mark missing, audiobook grouping), rescan, folder management
 - [ ] 4. `feat(library)`: metadata & cover extraction. EPUB/CBZ via Readium (title, author, subjects, cover); PDF filename + first page;
       audio tags, embedded art, duration, M4B chapter parsing into virtual tracks
