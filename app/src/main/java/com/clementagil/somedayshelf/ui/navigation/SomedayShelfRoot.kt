@@ -1,0 +1,89 @@
+package com.clementagil.somedayshelf.ui.navigation
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ViewWeek
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
+import kotlin.reflect.KClass
+
+private data class TopLevelDestination(
+    val route: Any,
+    val routeClass: KClass<*>,
+    @param:StringRes val label: Int,
+    val icon: ImageVector,
+)
+
+private val topLevelDestinations = listOf(
+    TopLevelDestination(LibraryRoute, LibraryRoute::class, R.string.nav_library, Icons.AutoMirrored.Outlined.LibraryBooks),
+    TopLevelDestination(StatsRoute, StatsRoute::class, R.string.nav_stats, Icons.Outlined.BarChart),
+    TopLevelDestination(ShelfRoute, ShelfRoute::class, R.string.nav_shelf, Icons.Outlined.ViewWeek),
+    TopLevelDestination(SettingsRoute, SettingsRoute::class, R.string.nav_settings, Icons.Outlined.Settings),
+)
+
+private fun NavDestination?.isIn(routeClass: KClass<*>): Boolean =
+    this?.hierarchy?.any { it.hasRoute(routeClass) } == true
+
+@Composable
+fun SomedayShelfRoot() {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+    val showBottomBar = topLevelDestinations.any { currentDestination.isIn(it.routeClass) }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    topLevelDestinations.forEach { dest ->
+                        NavigationBarItem(
+                            selected = currentDestination.isIn(dest.routeClass),
+                            onClick = {
+                                navController.navigate(dest.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(dest.icon, contentDescription = null) },
+                            label = { Text(stringResource(dest.label)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = LibraryRoute,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable<LibraryRoute> { PlaceholderScreen(R.string.nav_library) }
+            composable<StatsRoute> { PlaceholderScreen(R.string.nav_stats) }
+            composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }
+            composable<SettingsRoute> { PlaceholderScreen(R.string.nav_settings) }
+        }
+    }
+}

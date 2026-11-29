@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three book spines standing on a shelf, drawn inside the 66dp adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFF3E3C7" android:pathData="M33,38h10v34h-10z" />
+    <path android:fillColor="#FFE0A458" android:pathData="M45,32h10v40h-10z" />
+    <path android:fillColor="#FFF3E3C7" android:pathData="M58.2,37.6l9.6,-2.6l8.8,32.8l-9.6,2.6z" />
+    <path android:fillColor="#FFE0A458" android:pathData="M30,73h48v4h-48z" />
+</vector>

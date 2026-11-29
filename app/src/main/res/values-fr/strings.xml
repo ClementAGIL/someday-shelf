@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Top-level navigation -->
+    <string name="nav_library">Bibliothèque</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_shelf">Étagère</string>
+    <string name="nav_settings">Réglages</string>
+
+    <string name="placeholder_coming_soon">Bientôt disponible</string>
+</resources>

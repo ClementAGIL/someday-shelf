@@ -56,6 +56,12 @@ Every feature in the plan (§4) goes through these steps, in order:
 - Windows 11, JDK 17 (`C:\Program Files\Java\jdk-17`), Android SDK at `%LOCALAPPDATA%\Android\Sdk`
   (platforms 34/36/36.1/37, build-tools 34–36), emulator AVD `Pixel_10_Pro`.
 - Remote: `origin` = github.com/ClementAGIL/someday-shelf, working branch `main`.
+- Test phone: Xiaomi (HyperOS), Android 16 / API 36, 1200×2608. "Install via USB" and
+  "USB debugging (Security settings)" are enabled, so `adb install` and `adb shell input` work.
+- Debug build application ID: `com.clementagil.somedayshelf.debug`
+  (launch with `adb shell am start -n com.clementagil.somedayshelf.debug/com.clementagil.somedayshelf.MainActivity`).
+- Shell gotchas: in Git Bash, set `MSYS_NO_PATHCONV=1` for `adb shell` commands that take `/sdcard/...` paths.
+  The Bash tool collapses `\\` in heredocs, so write any file that contains backslashes with the Write tool.
 - Test content for device checks (public-domain EPUB/PDF/LibriVox MP3) is pushed to
   `/sdcard/Download/SomedayShelfTest/` on the device, and never committed.
 
@@ -67,7 +73,8 @@ Every feature in the plan (§4) goes through these steps, in order:
 | Concern | Choice |
 | --- | --- |
 | Build | AGP 9.5.x (built-in Kotlin), Kotlin 2.4.21, KSP 2.3.x, Gradle version catalog |
-| SDK | minSdk 26, compileSdk 36, targetSdk 36 |
+| SDK | minSdk 26, compileSdk 37.2 (required by current androidx), targetSdk 36 (= the test phone, Android 16) |
+| Gradle | 9.9.3 wrapper |
 | UI | Compose BOM 2026.11.01, Material 3, Navigation Compose 2.10 with type-safe `@Serializable` routes |
 | DI | Hilt 2.60.x (+ hilt-work, hilt-navigation-compose) |
 | DB | Room 2.8.x with exported schemas |
@@ -146,7 +153,7 @@ ui/        theme, shared components, navigation host
 ## 4. Plan (one commit per item, ticked when committed)
 
 - [x] 0. `docs`: README, CLAUDE.md (rules, decisions, plan), spec moved to `docs/SPEC.md`
-- [ ] 1. `chore`: project scaffold. Gradle wrapper, version catalog, Hilt application, `AppCompatActivity` + Compose,
+- [x] 1. `chore`: project scaffold. Gradle wrapper, version catalog, Hilt application, `AppCompatActivity` + Compose,
       Material 3 theme (light/dark/system, wired to a default for now), navigation shell (Library / Stats / Shelf / Settings),
       en/fr string skeleton, locale config, launcher icon
 - [ ] 2. `feat(data)`: Room database with every entity, DAOs, exported schema v1, DataStore settings, repositories skeleton
