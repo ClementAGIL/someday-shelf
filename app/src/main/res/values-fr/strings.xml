@@ -84,6 +84,16 @@
     <string name="player_sleep_off">Désactiver</string>
     <string name="mini_player_open">Ouvrir le lecteur</string>
 
+    <!-- Settings -->
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_theme_system">Selon le système</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Langue du téléphone</string>
+    <string name="settings_library">Bibliothèque</string>
+    <string name="settings_version">Someday Shelf %1$s</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

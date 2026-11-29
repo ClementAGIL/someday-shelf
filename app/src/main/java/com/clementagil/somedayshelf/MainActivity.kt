@@ -5,7 +5,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import com.clementagil.somedayshelf.data.LibraryRepository
+import com.clementagil.somedayshelf.data.SettingsRepository
 import com.clementagil.somedayshelf.reader.readium.NavigatorRestorationFactory
 import com.clementagil.somedayshelf.reader.readium.removeRestoredNavigator
 import com.clementagil.somedayshelf.ui.navigation.SomedayShelfRoot
@@ -23,10 +28,12 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var libraryRepository: LibraryRepository
 
+    @Inject lateinit var settingsRepository: SettingsRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must be set before super.onCreate, which restores fragments.
         supportFragmentManager.fragmentFactory = NavigatorRestorationFactory()
-        installSplashScreen()
+        val splash = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         removeRestoredNavigator(supportFragmentManager)
@@ -34,8 +41,12 @@ class MainActivity : AppCompatActivity() {
             // Pick up files added or removed while the app was closed; keeps an already queued scan.
             libraryRepository.requestScan(replaceRunning = false)
         }
+        // Keep the splash until the theme is known, so a forced dark theme never flashes light.
+        val settings = settingsRepository.settings.stateIn(lifecycleScope, SharingStarted.Eagerly, null)
+        splash.setKeepOnScreenCondition { settings.value == null }
         setContent {
-            SomedayShelfTheme {
+            val themeMode = settings.collectAsStateWithLifecycle().value?.themeMode ?: return@setContent
+            SomedayShelfTheme(themeMode) {
                 SomedayShelfRoot()
             }
         }

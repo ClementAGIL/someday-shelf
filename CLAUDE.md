@@ -199,7 +199,7 @@ ui/        theme, shared components, navigation host
 - [x] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
       chapter list (clamp a stored track index after a rescan shrank the list), position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
 - [x] 13. `feat(player)`: sleep timer, mini-player on main screens, listening sessions, finished detection
-- [ ] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System
+- [x] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System
 - [ ] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),
       permission flow, tap opens the current book
 - [ ] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
