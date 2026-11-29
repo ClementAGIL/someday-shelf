@@ -154,7 +154,10 @@ ui/        theme, shared components, navigation host
 16. **Recaps** are computed on demand from `ReadingSession` rows; nothing is snapshotted. On launch, if the most recently completed
     week/month/year has data and hasn't been seen yet (tracked in DataStore), the recap is shown full-screen.
 17. **Backup**: `allowBackup=false`. SAF URI grants don't survive a restore, and cloud sync is a non-goal.
-18. **Debug builds only** for now; no release signing or R8 configuration yet.
+18. **Removing items**: only *missing* items can be removed from the library (present files would come back on the next scan,
+    and an exclusion list would need a schema change). To drop a present book, remove the file or its folder. Sessions are always kept.
+19. **Placeholder tags** ("Unknown", "Various Artists", …) are treated as absent metadata.
+20. **Debug builds only** for now; no release signing or R8 configuration yet.
 
 ---
 
@@ -169,7 +172,7 @@ ui/        theme, shared components, navigation host
       add/update/mark missing, audiobook grouping), rescan, folder management
 - [x] 4. `feat(library)`: metadata & cover extraction. EPUB/CBZ via Readium (title, author, subjects, cover); PDF filename + first page;
       audio tags, embedded art, duration, M4B chapter parsing into virtual tracks
-- [ ] 5. `feat(library)`: library UI with Someday / Reading now / Finished sections, grid/list toggle, sort (last opened/title/author),
+- [x] 5. `feat(library)`: library UI with Someday / Reading now / Finished sections, grid/list toggle, sort (last opened/title/author),
       status filter, item actions (mark finished/unread, remove), empty and permission-lost states
 - [ ] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
 - [ ] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)

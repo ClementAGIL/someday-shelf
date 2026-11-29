@@ -12,12 +12,14 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.clementagil.somedayshelf.core.database.SomedayShelfDatabase
 import com.clementagil.somedayshelf.core.database.dao.AudiobookDao
+import com.clementagil.somedayshelf.core.database.dao.AudiobookListened
 import com.clementagil.somedayshelf.core.database.dao.BookDao
 import com.clementagil.somedayshelf.core.database.dao.LibraryFolderDao
 import com.clementagil.somedayshelf.core.database.entity.AudiobookEntity
 import com.clementagil.somedayshelf.core.database.entity.BookEntity
 import com.clementagil.somedayshelf.core.database.entity.LibraryFolderEntity
 import com.clementagil.somedayshelf.core.di.IoDispatcher
+import com.clementagil.somedayshelf.core.model.ReadingStatus
 import com.clementagil.somedayshelf.library.metadata.CoverStore
 import com.clementagil.somedayshelf.library.scan.LibraryScanWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -59,6 +61,7 @@ class LibraryRepository @Inject constructor(
 
     val books: Flow<List<BookEntity>> = bookDao.observeAll()
     val audiobooks: Flow<List<AudiobookEntity>> = audiobookDao.observeAll()
+    val audiobookListened: Flow<List<AudiobookListened>> = audiobookDao.observeListened()
 
     val isScanning: Flow<Boolean> = workManager
         .getWorkInfosForUniqueWorkFlow(LibraryScanWorker.UNIQUE_NAME)
@@ -116,6 +119,34 @@ class LibraryRepository @Inject constructor(
         // Resume the scan cancelled above for the remaining folders.
         if (folderDao.getAll().isNotEmpty()) requestScan(replaceRunning = true)
     }
+
+    /** Manual shelf change. Finishing stamps [BookEntity.finishedAt]; any other status clears it. */
+    suspend fun setBookStatus(id: Long, status: ReadingStatus) = withContext(io) {
+        bookDao.setStatus(id, status, finishedAtFor(status))
+    }
+
+    suspend fun setAudiobookStatus(id: Long, status: ReadingStatus) = withContext(io) {
+        audiobookDao.setStatus(id, status, finishedAtFor(status))
+    }
+
+    /**
+     * Removes an item whose file has disappeared. Present files are not removable individually: the next
+     * scan would add them back (remove the file or its folder instead). Reading sessions are kept.
+     */
+    suspend fun removeMissingBook(id: Long) = withContext(io) {
+        val book = bookDao.getById(id)?.takeIf { it.isMissing } ?: return@withContext
+        bookDao.delete(id)
+        coverStore.delete(listOf(book.coverPath))
+    }
+
+    suspend fun removeMissingAudiobook(id: Long) = withContext(io) {
+        val audiobook = audiobookDao.getById(id)?.takeIf { it.isMissing } ?: return@withContext
+        audiobookDao.delete(id)
+        coverStore.delete(listOf(audiobook.coverPath))
+    }
+
+    private fun finishedAtFor(status: ReadingStatus) =
+        if (status == ReadingStatus.FINISHED) System.currentTimeMillis() else null
 
     /**
      * @param replaceRunning true for user actions (restart a running scan to include new folders),

@@ -1,6 +1,8 @@
 package com.clementagil.somedayshelf.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
@@ -56,6 +58,8 @@ fun SomedayShelfRoot() {
     val showBottomBar = topLevelDestinations.any { currentDestination.isIn(it.routeClass) }
 
     Scaffold(
+        // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -80,9 +84,14 @@ fun SomedayShelfRoot() {
         NavHost(
             navController = navController,
             startDestination = LibraryRoute,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
         ) {
-            composable<LibraryRoute> { LibraryDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
+            composable<LibraryRoute> {
+                LibraryDestination(
+                    onManageFolders = { navController.navigate(FoldersRoute) },
+                    onOpen = null,
+                )
+            }
             composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
             composable<StatsRoute> { PlaceholderScreen(R.string.nav_stats) }
             composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }

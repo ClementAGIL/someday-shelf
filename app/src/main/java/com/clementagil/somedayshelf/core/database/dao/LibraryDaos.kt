@@ -130,4 +130,14 @@ interface AudiobookDao {
 
     @Upsert
     suspend fun upsertProgress(progress: AudiobookProgressEntity)
+
+    /** Listened time per audiobook: full duration of the tracks before the current one + position. */
+    @Query(
+        "SELECT p.audiobookId AS audiobookId, p.positionMs + COALESCE((SELECT SUM(t.durationMs) FROM audiobook_track t " +
+            "WHERE t.audiobookId = p.audiobookId AND t.trackIndex < p.currentTrackIndex), 0) AS listenedMs " +
+            "FROM audiobook_progress p",
+    )
+    fun observeListened(): Flow<List<AudiobookListened>>
 }
+
+data class AudiobookListened(val audiobookId: Long, val listenedMs: Long)

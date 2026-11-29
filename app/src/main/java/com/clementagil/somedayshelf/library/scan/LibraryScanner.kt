@@ -304,7 +304,7 @@ class LibraryScanner @Inject constructor(
 
     companion object {
         /** Bump when extraction logic improves so existing libraries are re-extracted once. */
-        const val METADATA_VERSION = 2
+        const val METADATA_VERSION = 3
         private const val MAX_TXT_BYTES = 10L * 1024 * 1024
         private const val MAX_IMAGE_BYTES = 10 * 1024 * 1024
         private val CHAPTERED_EXTENSIONS = setOf("m4b", "m4a")

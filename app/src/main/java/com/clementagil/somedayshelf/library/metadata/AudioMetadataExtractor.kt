@@ -26,7 +26,8 @@ class AudioMetadataExtractor @Inject constructor(
         val retriever = MediaMetadataRetriever()
         return try {
             retriever.setDataSource(context, uri)
-            fun tag(key: Int) = retriever.extractMetadata(key)?.trim()?.takeIf { it.isNotEmpty() }
+            fun tag(key: Int) = retriever.extractMetadata(key)?.trim()
+                ?.takeIf { it.isNotEmpty() && it.lowercase() !in PLACEHOLDER_TAGS }
             AudioFileMetadata(
                 title = tag(MediaMetadataRetriever.METADATA_KEY_TITLE),
                 album = tag(MediaMetadataRetriever.METADATA_KEY_ALBUM),
@@ -60,6 +61,9 @@ class AudioMetadataExtractor @Inject constructor(
     }
 
     private companion object {
+        /** Values some encoders (e.g. LibriVox) write instead of leaving a tag empty. */
+        val PLACEHOLDER_TAGS = setOf("unknown", "unknown artist", "<unknown>", "various artists")
+
 
         /** Parses "3" or "3/12" tag values. */
         fun parseIndex(value: String?): Int? = value?.substringBefore('/')?.trim()?.toIntOrNull()

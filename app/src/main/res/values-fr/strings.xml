@@ -13,6 +13,28 @@
     <string name="action_cancel">Annuler</string>
     <string name="action_remove">Retirer</string>
 
+    <!-- Shelves -->
+    <string name="shelf_someday">Un jour</string>
+    <string name="shelf_reading">En cours</string>
+    <string name="shelf_finished">Terminés</string>
+
+    <!-- Library screen -->
+    <string name="library_filter_all">Tous</string>
+    <string name="library_filter_count">%1$s · %2$d</string>
+    <string name="library_sort">Trier</string>
+    <string name="library_sort_recent">Ouverts récemment</string>
+    <string name="library_sort_title">Titre</string>
+    <string name="library_sort_author">Auteur</string>
+    <string name="library_view_grid">Vue en grille</string>
+    <string name="library_view_list">Vue en liste</string>
+    <string name="library_shelf_empty">Rien sur cette étagère pour l’instant.</string>
+    <string name="library_audiobook">Livre audio</string>
+    <string name="library_missing">Fichier introuvable</string>
+    <string name="library_missing_explanation">Ce fichier n’est plus dans votre dossier. Remettez-le puis relancez l’analyse, ou retirez-le. Vos statistiques sont conservées dans tous les cas.</string>
+    <string name="library_percent">%1$d %% lu</string>
+    <string name="library_move_to">Déplacer vers « %1$s »</string>
+    <string name="library_remove">Retirer de la bibliothèque</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 
