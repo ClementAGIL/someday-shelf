@@ -44,6 +44,7 @@ import com.clementagil.somedayshelf.reader.paged.PagedReaderDestination
 import com.clementagil.somedayshelf.reader.pdf.PdfReaderViewModel
 import com.clementagil.somedayshelf.reader.txt.TxtReaderDestination
 import com.clementagil.somedayshelf.settings.SettingsDestination
+import com.clementagil.somedayshelf.stats.StatsDestination
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
 import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
@@ -137,7 +138,7 @@ fun SomedayShelfRoot() {
                 }
             }
             composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
-            composable<StatsRoute> { PlaceholderScreen(R.string.nav_stats) }
+            composable<StatsRoute> { StatsDestination() }
             composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }
             composable<SettingsRoute> { SettingsDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
         }

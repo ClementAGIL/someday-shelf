@@ -206,7 +206,7 @@ ui/        theme, shared components, navigation host
 - [x] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System
 - [x] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),
       permission flow, tap opens the current book
-- [ ] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
+- [x] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
 - [ ] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,
       auto-show on a new period, recap history
 - [ ] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header

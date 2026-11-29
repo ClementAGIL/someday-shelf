@@ -109,6 +109,25 @@
     <string name="reminder_channel_name">Daily reading reminder</string>
     <string name="reminder_channel_description">One gentle reminder a day to pick up your book.</string>
 
+    <!-- Durations -->
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_less_than_minute">&lt; 1 min</string>
+
+    <!-- Stats -->
+    <string name="stats_week">Week</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_year">Year</string>
+    <string name="stats_all_time">All time</string>
+    <string name="stats_previous">Previous period</string>
+    <string name="stats_next">Next period</string>
+    <string name="stats_time_with_books">Time with books</string>
+    <string name="stats_reading">Reading</string>
+    <string name="stats_listening">Listening</string>
+    <string name="stats_pages">Pages</string>
+    <string name="stats_empty">No reading or listening in this period yet.</string>
+    <string name="stats_chart_description">Reading and listening time chart for %1$s</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 
