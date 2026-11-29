@@ -68,7 +68,7 @@ fun LibraryDestination(onManageFolders: () -> Unit, viewModel: LibraryViewModel 
                 LazyColumn {
                     items(state.books, key = { "b${it.id}" }) { book ->
                         ListItem(
-                            supportingContent = { Text(book.format.name) },
+                            supportingContent = { Text(listOfNotNull(book.author, book.format.name, book.totalPages?.let { "$it p." }).joinToString(" · ")) },
                             leadingContent = { Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null) },
                         ) { Text(book.title) }
                     }

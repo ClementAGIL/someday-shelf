@@ -18,6 +18,7 @@ import com.clementagil.somedayshelf.core.database.entity.AudiobookEntity
 import com.clementagil.somedayshelf.core.database.entity.BookEntity
 import com.clementagil.somedayshelf.core.database.entity.LibraryFolderEntity
 import com.clementagil.somedayshelf.core.di.IoDispatcher
+import com.clementagil.somedayshelf.library.metadata.CoverStore
 import com.clementagil.somedayshelf.library.scan.LibraryScanWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -51,6 +52,7 @@ class LibraryRepository @Inject constructor(
     private val folderDao: LibraryFolderDao,
     private val bookDao: BookDao,
     private val audiobookDao: AudiobookDao,
+    private val coverStore: CoverStore,
     @param:IoDispatcher private val io: CoroutineDispatcher,
 ) {
     private val workManager get() = WorkManager.getInstance(context)
@@ -99,11 +101,14 @@ class LibraryRepository @Inject constructor(
         // Stop a running scan first so it cannot insert rows for the folder being deleted.
         workManager.cancelUniqueWork(LibraryScanWorker.UNIQUE_NAME)
         val folder = folderDao.getAll().firstOrNull { it.id == folderId } ?: return@withContext
+        val covers = bookDao.getForFolder(folderId).map { it.coverPath } +
+            audiobookDao.getForFolder(folderId).map { it.coverPath }
         database.withTransaction {
             bookDao.deleteForFolder(folderId)
             audiobookDao.deleteForFolder(folderId)
             folderDao.delete(folderId)
         }
+        coverStore.delete(covers)
         val uri = folder.treeUri.toUri()
         if (folder.treeUri in grantedTreeUris()) {
             context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)

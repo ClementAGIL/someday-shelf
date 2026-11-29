@@ -42,6 +42,7 @@ Every feature in the plan (§4) goes through these steps, in order:
 - Every user-visible string goes in `res/values/strings.xml` **and** `res/values-fr/strings.xml`. Never hardcode a string.
   In French use the typographic apostrophe `’` (correct typography, and it needs no escaping), plus `…` and a space before `: ; ? !`.
 - Hilt for DI, and no manual singletons.
+- Logging goes through Timber only (no `android.util.Log`), and the tree is planted in debug builds only. Log at `w`/`e` for failures and never log file contents or full URIs.
 - No unit tests for now (user decision). Keep the code testable anyway: pure logic (streak, XP, stats bucketing, phrase selection, personality) lives in plain classes with no Android dependency.
 - **Room schema changes always ship with a migration.** The user installs on a real phone throughout development, so a destructive migration would wipe their library and stats. Schemas are exported to `app/schemas/`.
 - Files are referenced by their SAF `content://` URI and are **never copied** into app storage. Covers and derived thumbnails are the exception and live in `filesDir/covers/`.
@@ -85,6 +86,8 @@ Every feature in the plan (§4) goes through these steps, in order:
 | Audio | Media3 1.11.x (ExoPlayer, session) |
 | Background | WorkManager 2.12 (library scan, daily reminder) |
 | Images | Coil 3 (covers) |
+| Logging | Timber (debug tree only) |
+| Desugaring | core library desugaring (required by Readium) |
 | Charts | Hand-rolled Compose `Canvas` bar chart (no chart dependency) |
 
 ### Package layout (single `app` module, package `com.clementagil.somedayshelf`)
@@ -121,7 +124,10 @@ ui/        theme, shared components, navigation host
 6. **Audiobook grouping**: every folder that directly contains audio files is one `Audiobook`, with tracks sorted by
    track-number tag, then by natural filename order. A loose audio file in the root folder becomes its own audiobook,
    and so does **every `.m4b`**: an M4B is a complete book by convention, and people often keep many of them in one directory.
-   Title/author come from the album/artist tags, falling back to the folder name.
+   For a folder book the title is the **folder name** (the user's own label; album tags are often a collection name such as
+   LibriVox "Weekly Poetry"). For standalone files the title comes from the album tag, then the title tag, then the filename. The author comes from the album-artist/artist tag.
+   Cover: the first embedded picture, else a `cover|folder|front|albumart.(jpg|png|webp)` image in the folder.
+   Metadata extraction is versioned (`LibraryScanner.METADATA_VERSION`, with the applied version stored in DataStore): bumping it re-extracts the whole library once.
 7. **M4B chapters as virtual tracks**: `AudiobookTrack` gets extra `startOffsetMs` / `endOffsetMs` columns, which aren't in the spec.
    Several tracks can share one `filePath`, and playback uses `MediaItem.ClippingConfiguration`. Chapters come from a
    small MP4 box parser (Nero `chpl` atom, then the QuickTime chapter text track). If neither yields chapters, the file is one track.
@@ -161,7 +167,7 @@ ui/        theme, shared components, navigation host
 - [x] 2. `feat(data)`: Room database with every entity, DAOs, exported schema v1, DataStore settings repository
 - [x] 3. `feat(library)`: SAF folder picker + persisted permissions (reject folders nested in or containing an existing one), scanner `CoroutineWorker` (recursive scan,
       add/update/mark missing, audiobook grouping), rescan, folder management
-- [ ] 4. `feat(library)`: metadata & cover extraction. EPUB/CBZ via Readium (title, author, subjects, cover); PDF filename + first page;
+- [x] 4. `feat(library)`: metadata & cover extraction. EPUB/CBZ via Readium (title, author, subjects, cover); PDF filename + first page;
       audio tags, embedded art, duration, M4B chapter parsing into virtual tracks
 - [ ] 5. `feat(library)`: library UI with Someday / Reading now / Finished sections, grid/list toggle, sort (last opened/title/author),
       status filter, item actions (mark finished/unread, remove), empty and permission-lost states
@@ -172,7 +178,7 @@ ui/        theme, shared components, navigation host
 - [ ] 10. `feat(reader)`: CBZ reader through Readium's image navigator, progress + sessions
 - [ ] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
 - [ ] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
-      chapter list, position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
+      chapter list (clamp a stored track index after a rescan shrank the list), position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
 - [ ] 13. `feat(player)`: sleep timer, mini-player on main screens, listening sessions, finished detection
 - [ ] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System
 - [ ] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),

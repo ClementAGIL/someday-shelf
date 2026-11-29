@@ -18,6 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 import java.time.DayOfWeek
@@ -64,6 +65,11 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setLibrarySort(sort: LibrarySort) = dataStore.edit { it[Keys.LIBRARY_SORT] = sort.name }
 
+    /** Version of the metadata extraction logic that produced the stored library metadata. */
+    suspend fun getMetadataVersion(): Int = dataStore.data.first()[Keys.METADATA_VERSION] ?: 0
+
+    suspend fun setMetadataVersion(version: Int) = dataStore.edit { it[Keys.METADATA_VERSION] = version }
+
     private fun Preferences.toSettings(): AppSettings {
         val defaults = AppSettings()
         return AppSettings(
@@ -93,6 +99,7 @@ class SettingsRepository @Inject constructor(
         val WEEKLY_GOAL = intPreferencesKey("weekly_goal_minutes")
         val LIBRARY_VIEW = stringPreferencesKey("library_view_mode")
         val LIBRARY_SORT = stringPreferencesKey("library_sort")
+        val METADATA_VERSION = intPreferencesKey("metadata_version")
     }
 
     private companion object {
