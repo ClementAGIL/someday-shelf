@@ -21,8 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
@@ -48,14 +47,16 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
-    // Persist the position as soon as the reader leaves the foreground.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.flush() }
-
     when (val s = state) {
         EpubReaderState.Loading -> ReaderLoading()
         is EpubReaderState.Failed -> ReaderError(s.message, onBack)
         is EpubReaderState.Ready -> {
             val readerSettings = settings ?: return ReaderLoading()
+            // Only a successfully opened book counts as reading time.
+            LifecycleStartEffect(viewModel) {
+                viewModel.onReaderVisible()
+                onStopOrDispose { viewModel.onReaderHidden() }
+            }
             ImmersiveMode(chromeVisible)
             Box(Modifier.fillMaxSize()) {
                 EpubNavigator(

@@ -142,7 +142,10 @@ ui/        theme, shared components, navigation host
    so later features need few or no migrations.
 10. **Session tracking**: each session row is inserted when it starts and updated as a heartbeat every 30 s, so a crash loses at most 30 s.
     An ebook session ends on pause/background or after 5 min with no page turn, counting the time up to the last turn.
-    Sessions under 10 s are discarded. `pagesRead` counts distinct forward page turns.
+    Sessions under 10 s are never written (the row is inserted at 10 s). `pagesRead` counts newly reached pages beyond the session's
+    start page. For EPUB a "page" is a **Readium position** (a fixed span of text, like a print page), not a screen swipe,
+    so page stats don't depend on font size. PDF/CBZ pages are real pages. The tracker is an actor (`ReadingSessionTracker`):
+    events are processed sequentially on the application scope, and the owner calls `release()` when done.
     An audiobook session is one continuous playing period. A session that spans midnight is attributed to its start day.
 11. **Status transitions**: unread → reading on first open. Reading → finished when progress reaches 98% or more (ebook) or playback hits
     `STATE_ENDED` on the last track (audiobook), or when the user marks it manually. Both directions can be undone manually.
@@ -179,7 +182,7 @@ ui/        theme, shared components, navigation host
       status filter, item actions (mark finished/unread, remove), empty and permission-lost states
 - [x] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
 - [x] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
-- [ ] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
+- [x] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
 - [ ] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
 - [ ] 10. `feat(reader)`: CBZ reader through Readium's image navigator, progress + sessions
 - [ ] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions

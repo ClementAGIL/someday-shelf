@@ -12,6 +12,8 @@ import com.clementagil.somedayshelf.core.di.ApplicationScope
 import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.data.ReadingProgressRepository
 import com.clementagil.somedayshelf.data.SettingsRepository
+import com.clementagil.somedayshelf.sessions.ReadingSessionTrackerFactory
+import com.clementagil.somedayshelf.sessions.SessionTarget
 import com.clementagil.somedayshelf.ui.navigation.ReaderRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -50,12 +52,14 @@ class EpubReaderViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val progressRepository: ReadingProgressRepository,
     private val settingsRepository: SettingsRepository,
+    sessionTrackerFactory: ReadingSessionTrackerFactory,
     private val assetRetriever: AssetRetriever,
     private val publicationOpener: PublicationOpener,
     @param:ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
     private val bookId = savedState.toRoute<ReaderRoute>().bookId
+    private val sessionTracker = sessionTrackerFactory.create(SessionTarget.Ebook(bookId))
 
     private val _state = MutableStateFlow<EpubReaderState>(EpubReaderState.Loading)
     val state: StateFlow<EpubReaderState> = _state.asStateFlow()
@@ -117,6 +121,7 @@ class EpubReaderViewModel @Inject constructor(
     /** Called with every locator the navigator emits (page turns, jumps, layout changes). */
     fun onLocatorChanged(locator: Locator) {
         latest.value = locator to SystemClock.elapsedRealtimeNanos()
+        sessionTracker.onPageChanged(locator.locations.position)
         _position.value = ReadingPosition(
             chapter = locator.title,
             page = locator.locations.position,
@@ -128,8 +133,17 @@ class EpubReaderViewModel @Inject constructor(
     /** The locator to restore after a configuration change, falling back to the stored one. */
     fun currentLocator(): Locator? = latest.value?.first ?: (state.value as? EpubReaderState.Ready)?.initialLocator
 
-    /** Saves immediately; used when the reader goes to background. Survives the screen being closed. */
-    fun flush() {
+    /** The book is on screen: reading time may be counted. */
+    fun onReaderVisible() = sessionTracker.start()
+
+    /** The reader left the foreground: close the session and persist the position right away. */
+    fun onReaderHidden() {
+        sessionTracker.stop()
+        flush()
+    }
+
+    /** Saves immediately. Runs on the application scope so it survives the screen being closed. */
+    private fun flush() {
         val (locator, at) = latest.value ?: return
         appScope.launch { save(locator, at) }
     }
@@ -146,6 +160,7 @@ class EpubReaderViewModel @Inject constructor(
 
     override fun onCleared() {
         flush()
+        sessionTracker.release()
         // The navigator fragment is already gone when the ViewModel is cleared.
         publication?.let { pub -> appScope.launch { pub.close() } }
         publication = null
