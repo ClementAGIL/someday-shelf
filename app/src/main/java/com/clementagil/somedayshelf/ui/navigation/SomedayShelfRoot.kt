@@ -26,6 +26,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
@@ -33,7 +34,9 @@ import com.clementagil.somedayshelf.core.model.BookFormat
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
 import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
-import com.clementagil.somedayshelf.reader.pdf.PdfReaderDestination
+import com.clementagil.somedayshelf.reader.paged.ComicReaderViewModel
+import com.clementagil.somedayshelf.reader.paged.PagedReaderDestination
+import com.clementagil.somedayshelf.reader.pdf.PdfReaderViewModel
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
 import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
@@ -56,7 +59,7 @@ private fun NavDestination?.isIn(routeClass: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(routeClass) } == true
 
 /** Ebook formats that have a reader so far. */
-private val READABLE_FORMATS = setOf(BookFormat.EPUB, BookFormat.PDF)
+private val READABLE_FORMATS = setOf(BookFormat.EPUB, BookFormat.PDF, BookFormat.CBZ)
 
 @Composable
 fun SomedayShelfRoot() {
@@ -106,7 +109,8 @@ fun SomedayShelfRoot() {
             composable<ReaderRoute> { entry ->
                 val onBack: () -> Unit = { navController.popBackStack() }
                 when (entry.toRoute<ReaderRoute>().format) {
-                    BookFormat.PDF.name -> PdfReaderDestination(onBack)
+                    BookFormat.PDF.name -> PagedReaderDestination(hiltViewModel<PdfReaderViewModel>(), onBack)
+                    BookFormat.CBZ.name -> PagedReaderDestination(hiltViewModel<ComicReaderViewModel>(), onBack)
                     else -> EpubReaderDestination(onBack)
                 }
             }

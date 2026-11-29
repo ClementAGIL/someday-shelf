@@ -1,4 +1,4 @@
-package com.clementagil.somedayshelf.reader.pdf
+package com.clementagil.somedayshelf.reader.paged
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +36,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clementagil.somedayshelf.R
@@ -41,27 +45,28 @@ import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 
+/** Fixed-layout reader (PDF, comics): horizontal pager of zoomable page bitmaps. */
 @Composable
-fun PdfReaderDestination(onBack: () -> Unit, viewModel: PdfReaderViewModel = hiltViewModel()) {
+fun PagedReaderDestination(viewModel: PagedReaderViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val s = state) {
-        PdfReaderState.Loading -> ReaderLoading()
-        is PdfReaderState.Failed -> ReaderError(s.message, onBack)
-        is PdfReaderState.Ready -> {
+        PagedReaderState.Loading -> ReaderLoading()
+        is PagedReaderState.Failed -> ReaderError(s.message, onBack)
+        is PagedReaderState.Ready -> {
             LifecycleStartEffect(viewModel) {
                 viewModel.onReaderVisible()
                 onStopOrDispose { viewModel.onReaderHidden() }
             }
-            PdfReader(s, onBack, viewModel::onPageChanged)
+            PagedReader(s, onBack, viewModel::onPageChanged)
         }
     }
 }
 
 @Composable
-private fun PdfReader(state: PdfReaderState.Ready, onBack: () -> Unit, onPageChanged: (Int) -> Unit) {
+private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPageChanged: (Int) -> Unit) {
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
     var zoomed by remember { mutableStateOf(false) }
-    val pagerState = rememberPagerState(initialPage = state.initialPage) { state.renderer.pageCount }
+    val pagerState = rememberPagerState(initialPage = state.initialPage) { state.source.pageCount }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect(onPageChanged)
@@ -78,7 +83,7 @@ private fun PdfReader(state: PdfReaderState.Ready, onBack: () -> Unit, onPageCha
             modifier = Modifier.fillMaxSize(),
         ) { index ->
             ZoomablePage(
-                renderer = state.renderer,
+                source = state.source,
                 index = index,
                 isCurrent = index == pagerState.currentPage,
                 onZoomChanged = { if (index == pagerState.currentPage) zoomed = it },
@@ -89,15 +94,15 @@ private fun PdfReader(state: PdfReaderState.Ready, onBack: () -> Unit, onPageCha
             visible = chromeVisible,
             title = state.title,
             onBack = onBack,
-            positionLabel = stringResource(R.string.reader_page_of, pagerState.currentPage + 1, state.renderer.pageCount),
-            progress = (pagerState.currentPage + 1f) / state.renderer.pageCount,
+            positionLabel = stringResource(R.string.reader_page_of, pagerState.currentPage + 1, state.source.pageCount),
+            progress = (pagerState.currentPage + 1f) / state.source.pageCount,
         )
     }
 }
 
 @Composable
 private fun ZoomablePage(
-    renderer: PdfPageRenderer,
+    source: PageSource,
     index: Int,
     isCurrent: Boolean,
     onZoomChanged: (Boolean) -> Unit,
@@ -119,10 +124,13 @@ private fun ZoomablePage(
         }
         LaunchedEffect(isZoomed) { onZoomChanged(isZoomed) }
 
-        val base by produceState<Bitmap?>(null, renderer, index, widthPx) { value = renderer.render(index, widthPx) }
+        var failed by remember(source, index) { mutableStateOf(false) }
+        val base by produceState<Bitmap?>(null, source, index, widthPx) {
+            value = source.render(index, widthPx).also { failed = it == null }
+        }
         // A sharper, uncached rendering while zoomed in.
-        val sharp by produceState<Bitmap?>(null, renderer, index, widthPx, isZoomed) {
-            value = if (isZoomed) renderer.render(index, widthPx * 2, cached = false) else null
+        val sharp by produceState<Bitmap?>(null, source, index, widthPx, isZoomed) {
+            value = if (isZoomed) source.render(index, widthPx * 2, cached = false) else null
         }
 
         val transformState = rememberTransformableState { centroid, zoomChange, panChange, _ ->
@@ -139,11 +147,20 @@ private fun ZoomablePage(
 
         val bitmap = sharp ?: base
         if (bitmap == null) {
-            CircularProgressIndicator()
+            if (failed) {
+                Icon(
+                    Icons.Outlined.BrokenImage,
+                    contentDescription = stringResource(R.string.reader_page_unreadable),
+                    tint = Color.White,
+                    modifier = Modifier.size(48.dp),
+                )
+            } else {
+                CircularProgressIndicator()
+            }
         } else {
             Image(
                 bitmap = bitmap.asImageBitmap(),
-                contentDescription = stringResource(R.string.reader_page_of, index + 1, renderer.pageCount),
+                contentDescription = stringResource(R.string.reader_page_of, index + 1, source.pageCount),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()

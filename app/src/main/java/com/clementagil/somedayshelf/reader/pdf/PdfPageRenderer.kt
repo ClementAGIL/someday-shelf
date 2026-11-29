@@ -6,6 +6,7 @@ import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
+import com.clementagil.somedayshelf.reader.paged.PageSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -19,7 +20,7 @@ import kotlinx.coroutines.withContext
 class PdfPageRenderer(
     private val descriptor: ParcelFileDescriptor,
     private val dispatcher: CoroutineDispatcher,
-) {
+) : PageSource {
     private val renderer = try {
         PdfRenderer(descriptor)
     } catch (e: Exception) {
@@ -28,14 +29,13 @@ class PdfPageRenderer(
     }
     private var closed = false
 
-    val pageCount: Int = renderer.pageCount
+    override val pageCount: Int = renderer.pageCount
 
     private val cache = object : LruCache<Long, Bitmap>(cacheBytes()) {
         override fun sizeOf(key: Long, value: Bitmap) = value.byteCount
     }
 
-    /** Renders [index] at [widthPx] wide (height follows the page ratio). Null once closed. */
-    suspend fun render(index: Int, widthPx: Int, cached: Boolean = true): Bitmap? {
+    override suspend fun render(index: Int, widthPx: Int, cached: Boolean): Bitmap? {
         require(index in 0 until pageCount) { "page $index out of range" }
         val width = widthPx.coerceIn(1, MAX_WIDTH_PX)
         val key = index.toLong() shl 32 or width.toLong()
@@ -52,7 +52,7 @@ class PdfPageRenderer(
         }?.also { if (cached) cache.put(key, it) }
     }
 
-    suspend fun close() = withContext(dispatcher) {
+    override suspend fun close() = withContext(dispatcher) {
         if (closed) return@withContext
         closed = true
         cache.evictAll()

@@ -113,8 +113,10 @@ ui/        theme, shared components, navigation host
    **Restoration:** `MainActivity` installs `NavigatorRestorationFactory` (Readium dummy factories) before `super.onCreate` and calls
    `removeRestoredNavigator` right after it, because a restored dummy throws if it is resumed. The host then adds a fresh navigator with
    the ViewModel's latest locator. Every new Readium navigator type must be added to both.
-2. **CBZ through Readium** (`ImageNavigatorFragment`): Readium parses CBZ natively, so there's no custom zip code
-   and no zip-traversal risk. CBR is out of scope because it would need a RAR library.
+2. **CBZ: parsed by Readium, rendered by our own paged reader.** Readium parses CBZ natively, so there's no custom zip code and no
+   zip-traversal risk. Pages are decoded with subsampling (`ComicPageSource`) and shown in the same Compose pager as PDF
+   (`reader/paged`: `PageSource`, `PagedReaderViewModel`, `PagedReaderDestination`). Readium's `ImageNavigatorFragment` was
+   tried and rejected: its PhotoView pages swallow swipe gestures when hosted in Compose. CBR is out of scope (it would need a RAR library).
 3. **TXT**: our own Compose reader, paginated with `TextMeasurer`. The position is stored as a character offset in
    `progressLocator`, so it survives font-size changes. Files over 10 MB are rejected at import.
 4. **Language**: `AppCompatDelegate.setApplicationLocales` is the **only** source of truth,
@@ -184,7 +186,7 @@ ui/        theme, shared components, navigation host
 - [x] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
 - [x] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
 - [x] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
-- [ ] 10. `feat(reader)`: CBZ reader through Readium's image navigator, progress + sessions
+- [x] 10. `feat(reader)`: CBZ reader (Readium parsing, shared Compose paged reader with PDF), progress + sessions
 - [ ] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
 - [ ] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
       chapter list (clamp a stored track index after a rescan shrank the list), position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
