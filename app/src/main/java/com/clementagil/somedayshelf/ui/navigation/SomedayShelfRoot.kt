@@ -28,7 +28,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.core.model.BookFormat
 import com.clementagil.somedayshelf.library.LibraryDestination
+import com.clementagil.somedayshelf.library.LibraryItem
+import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
 import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
@@ -89,9 +92,11 @@ fun SomedayShelfRoot() {
             composable<LibraryRoute> {
                 LibraryDestination(
                     onManageFolders = { navController.navigate(FoldersRoute) },
-                    onOpen = null,
+                    canOpen = { it is LibraryItem.Ebook && it.book.format == BookFormat.EPUB },
+                    onOpen = { item -> navController.navigate(ReaderRoute(item.id)) },
                 )
             }
+            composable<ReaderRoute> { EpubReaderDestination(onBack = navController::popBackStack) }
             composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
             composable<StatsRoute> { PlaceholderScreen(R.string.nav_stats) }
             composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }

@@ -37,6 +37,12 @@
     <string name="library_move_to">Move to %1$s</string>
     <string name="library_remove">Remove from library</string>
 
+    <!-- Reader -->
+    <string name="reader_error_missing">This book is no longer available. Check that its file is still in your library folder.</string>
+    <string name="reader_error_open">This book could not be opened. The file may be damaged or in an unsupported format.</string>
+    <string name="reader_page_of">Page %1$d of %2$d</string>
+    <string name="reader_percent">%1$d%%</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 

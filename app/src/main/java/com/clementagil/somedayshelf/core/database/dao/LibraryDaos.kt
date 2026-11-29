@@ -64,6 +64,17 @@ interface BookDao {
     @Query("UPDATE book SET status = :status, finishedAt = :finishedAt WHERE id = :id")
     suspend fun setStatus(id: Long, status: ReadingStatus, finishedAt: Long?)
 
+    /** Opening a book moves it from Someday to Reading now and stamps first/last opened. */
+    @Query(
+        "UPDATE book SET lastOpenedAt = :now, firstOpenedAt = COALESCE(firstOpenedAt, :now), " +
+            "status = CASE WHEN status = 'UNREAD' THEN 'READING' ELSE status END WHERE id = :id",
+    )
+    suspend fun markOpened(id: Long, now: Long)
+
+    /** Automatic completion only applies to books on the Reading now shelf. */
+    @Query("UPDATE book SET status = 'FINISHED', finishedAt = :now WHERE id = :id AND status = 'READING'")
+    suspend fun finishIfReading(id: Long, now: Long)
+
     @Query("UPDATE book SET isMissing = :missing WHERE id IN (:ids)")
     suspend fun setMissing(ids: List<Long>, missing: Boolean)
 

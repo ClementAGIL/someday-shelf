@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fixed id so a Readium navigator restored by the FragmentManager finds its container again. -->
+    <item name="reader_navigator_container" type="id" />
+</resources>

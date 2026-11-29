@@ -79,8 +79,9 @@ fun ReadingStatus.shelfName(): Int = when (this) {
 @Composable
 fun LibraryDestination(
     onManageFolders: () -> Unit,
-    /** Null until a reader exists for the item type: tapping then shows the actions sheet. */
-    onOpen: ((LibraryItem) -> Unit)?,
+    /** Items without a reader yet (or missing files) show the actions sheet when tapped. */
+    canOpen: (LibraryItem) -> Boolean,
+    onOpen: (LibraryItem) -> Unit,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,7 +94,7 @@ fun LibraryDestination(
         onToggleView = viewModel::toggleViewMode,
         onSort = viewModel::setSort,
         // Missing files cannot be opened: their actions sheet explains why and offers removal.
-        onOpen = { item -> if (item.isMissing || onOpen == null) selected = item else onOpen(item) },
+        onOpen = { item -> if (item.isMissing || !canOpen(item)) selected = item else onOpen(item) },
         onLongPress = { selected = it },
     )
 

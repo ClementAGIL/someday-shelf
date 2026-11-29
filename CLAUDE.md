@@ -109,7 +109,10 @@ ui/        theme, shared components, navigation host
 ### Decisions and deviations from SPEC.md
 1. **EPUB pagination**: use Readium's own paginated `EpubNavigatorFragment`, not a `ViewPager2` wrapper.
    Readium already paginates with swipe, and wrapping it in a pager breaks its locators and gestures.
-   It is hosted in Compose through `AndroidFragment`, and the activity is an `AppCompatActivity` (which is a `FragmentActivity`).
+   It is hosted by `ReadiumNavigatorHost` (a `FragmentContainerView` with a fixed ID, plus manual transactions), and the activity is an `AppCompatActivity`.
+   **Restoration:** `MainActivity` installs `NavigatorRestorationFactory` (Readium dummy factories) before `super.onCreate` and calls
+   `removeRestoredNavigator` right after it, because a restored dummy throws if it is resumed. The host then adds a fresh navigator with
+   the ViewModel's latest locator. Every new Readium navigator type must be added to both.
 2. **CBZ through Readium** (`ImageNavigatorFragment`): Readium parses CBZ natively, so there's no custom zip code
    and no zip-traversal risk. CBR is out of scope because it would need a RAR library.
 3. **TXT**: our own Compose reader, paginated with `TextMeasurer`. The position is stored as a character offset in
@@ -174,7 +177,7 @@ ui/        theme, shared components, navigation host
       audio tags, embedded art, duration, M4B chapter parsing into virtual tracks
 - [x] 5. `feat(library)`: library UI with Someday / Reading now / Finished sections, grid/list toggle, sort (last opened/title/author),
       status filter, item actions (mark finished/unread, remove), empty and permission-lost states
-- [ ] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
+- [x] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
 - [ ] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
 - [ ] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
 - [ ] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions

@@ -1,0 +1,150 @@
+package com.clementagil.somedayshelf.reader.epub
+
+import android.os.SystemClock
+import androidx.annotation.StringRes
+import androidx.core.net.toUri
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.core.di.ApplicationScope
+import com.clementagil.somedayshelf.data.ReadingProgressRepository
+import com.clementagil.somedayshelf.ui.navigation.ReaderRoute
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import org.json.JSONException
+import org.json.JSONObject
+import org.readium.r2.shared.publication.Locator
+import org.readium.r2.shared.publication.Publication
+import org.readium.r2.shared.publication.services.positions
+import org.readium.r2.shared.util.asset.AssetRetriever
+import org.readium.r2.shared.util.getOrElse
+import org.readium.r2.shared.util.toAbsoluteUrl
+import org.readium.r2.streamer.PublicationOpener
+import timber.log.Timber
+import javax.inject.Inject
+
+sealed interface EpubReaderState {
+    data object Loading : EpubReaderState
+    data class Ready(val title: String, val publication: Publication, val initialLocator: Locator?) : EpubReaderState
+    data class Failed(@param:StringRes val message: Int) : EpubReaderState
+}
+
+/** Position shown in the reader chrome; [page]/[pageCount] are Readium positions (font-size independent). */
+data class ReadingPosition(val chapter: String?, val page: Int?, val pageCount: Int?, val progress: Float)
+
+@HiltViewModel
+class EpubReaderViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val progressRepository: ReadingProgressRepository,
+    private val assetRetriever: AssetRetriever,
+    private val publicationOpener: PublicationOpener,
+    @param:ApplicationScope private val appScope: CoroutineScope,
+) : ViewModel() {
+
+    private val bookId = savedState.toRoute<ReaderRoute>().bookId
+
+    private val _state = MutableStateFlow<EpubReaderState>(EpubReaderState.Loading)
+    val state: StateFlow<EpubReaderState> = _state.asStateFlow()
+
+    private val _position = MutableStateFlow<ReadingPosition?>(null)
+    val position: StateFlow<ReadingPosition?> = _position.asStateFlow()
+
+    /** Latest locator with the monotonic time it was observed (orders concurrent saves). */
+    private val latest = MutableStateFlow<Pair<Locator, Long>?>(null)
+    private var totalPositions: Int? = null
+    private var publication: Publication? = null
+
+    init {
+        viewModelScope.launch { open() }
+        @OptIn(FlowPreview::class)
+        viewModelScope.launch {
+            latest.filterNotNull().debounce(SAVE_DEBOUNCE_MS).collect { (locator, at) -> save(locator, at) }
+        }
+    }
+
+    private suspend fun open() {
+        val book = progressRepository.getBook(bookId)
+        if (book == null || book.isMissing) {
+            _state.value = EpubReaderState.Failed(R.string.reader_error_missing)
+            return
+        }
+        val url = book.fileUri.toUri().toAbsoluteUrl()
+        val asset = url?.let { assetRetriever.retrieve(it).getOrElse { null } }
+        if (asset == null) {
+            _state.value = EpubReaderState.Failed(R.string.reader_error_open)
+            return
+        }
+        val opened = publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
+            Timber.w("EPUB open failed: %s", it.message)
+            asset.close()
+            _state.value = EpubReaderState.Failed(R.string.reader_error_open)
+            return
+        }
+        publication = opened
+        progressRepository.markOpened(bookId)
+        _state.value = EpubReaderState.Ready(
+            title = book.title,
+            publication = opened,
+            initialLocator = book.progressLocator?.let(::parseLocator),
+        )
+        // Total positions ("pages" independent of font size) are computed once, off the critical path.
+        totalPositions = opened.positions().size.takeIf { it > 0 }
+        _position.value = _position.value?.copy(pageCount = totalPositions)
+    }
+
+    /** Called with every locator the navigator emits (page turns, jumps, layout changes). */
+    fun onLocatorChanged(locator: Locator) {
+        latest.value = locator to SystemClock.elapsedRealtimeNanos()
+        _position.value = ReadingPosition(
+            chapter = locator.title,
+            page = locator.locations.position,
+            pageCount = totalPositions,
+            progress = (locator.locations.totalProgression ?: 0.0).toFloat(),
+        )
+    }
+
+    /** The locator to restore after a configuration change, falling back to the stored one. */
+    fun currentLocator(): Locator? = latest.value?.first ?: (state.value as? EpubReaderState.Ready)?.initialLocator
+
+    /** Saves immediately; used when the reader goes to background. Survives the screen being closed. */
+    fun flush() {
+        val (locator, at) = latest.value ?: return
+        appScope.launch { save(locator, at) }
+    }
+
+    private suspend fun save(locator: Locator, observedAt: Long) {
+        progressRepository.saveProgress(
+            bookId = bookId,
+            observedAtNanos = observedAt,
+            locator = locator.toJSON().toString(),
+            percent = (locator.locations.totalProgression ?: 0.0).toFloat(),
+            totalPages = totalPositions,
+        )
+    }
+
+    override fun onCleared() {
+        flush()
+        // The navigator fragment is already gone when the ViewModel is cleared.
+        publication?.let { pub -> appScope.launch { pub.close() } }
+        publication = null
+    }
+
+    private fun parseLocator(json: String): Locator? = try {
+        Locator.fromJSON(JSONObject(json))
+    } catch (_: JSONException) {
+        null
+    }
+
+    private companion object {
+        const val SAVE_DEBOUNCE_MS = 1_000L
+    }
+}
