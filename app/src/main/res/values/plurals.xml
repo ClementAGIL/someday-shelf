@@ -12,4 +12,12 @@
         <item quantity="one">day</item>
         <item quantity="other">days</item>
     </plurals>
+    <plurals name="profile_streak_days">
+        <item quantity="one">day streak</item>
+        <item quantity="other">day streak</item>
+    </plurals>
+    <plurals name="library_streak">
+        <item quantity="one">Reading streak: %d day</item>
+        <item quantity="other">Reading streak: %d days</item>
+    </plurals>
 </resources>

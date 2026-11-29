@@ -34,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.model.BookFormat
+import com.clementagil.somedayshelf.gamification.ShelfDestination
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
 import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
@@ -50,7 +51,6 @@ import com.clementagil.somedayshelf.recap.RecapPromptViewModel
 import com.clementagil.somedayshelf.settings.SettingsDestination
 import com.clementagil.somedayshelf.stats.StatsDestination
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
-import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
 
 private data class TopLevelDestination(
@@ -161,7 +161,7 @@ fun SomedayShelfRoot() {
                 )
             }
             composable<RecapRoute> { RecapDestination(onClose = { navController.popBackStack() }) }
-            composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }
+            composable<ShelfRoute> { ShelfDestination() }
             composable<SettingsRoute> { SettingsDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
         }
     }

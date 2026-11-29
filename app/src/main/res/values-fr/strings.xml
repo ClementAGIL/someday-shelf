@@ -6,7 +6,6 @@
     <string name="nav_shelf">Étagère</string>
     <string name="nav_settings">Réglages</string>
 
-    <string name="placeholder_coming_soon">Bientôt disponible</string>
 
     <!-- Common actions -->
     <string name="action_back">Retour</string>
@@ -151,6 +150,13 @@
     <string name="personality_steady_description">Un peu presque chaque jour : l’habitude la plus solide qui soit.</string>
     <string name="personality_explorer">Explorateur·rice</string>
     <string name="personality_explorer_description">Vous lisez au gré de vos envies, où qu’elles vous mènent.</string>
+
+    <!-- Profile / gamification -->
+    <string name="profile_level">Niveau %1$d</string>
+    <string name="profile_xp_to_next">%1$d / %2$d XP pour le niveau %3$d</string>
+    <string name="profile_multiplier">Multiplicateur d’XP</string>
+    <string name="profile_freezes">Gels de série</string>
+    <string name="profile_longest">Meilleure série</string>
 
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>

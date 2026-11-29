@@ -8,6 +8,7 @@ import com.clementagil.somedayshelf.core.model.LibraryViewMode
 import com.clementagil.somedayshelf.core.model.ReadingStatus
 import com.clementagil.somedayshelf.data.LibraryRepository
 import com.clementagil.somedayshelf.data.SettingsRepository
+import com.clementagil.somedayshelf.gamification.GamificationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,7 @@ data class LibraryUiState(
     val viewMode: LibraryViewMode = LibraryViewMode.GRID,
     val sort: LibrarySort = LibrarySort.LAST_OPENED,
     val isScanning: Boolean = false,
+    val streakDays: Int = 0,
     val isLoaded: Boolean = false,
 ) {
     val isLibraryEmpty: Boolean get() = isLoaded && shelves.values.all { it.isEmpty() }
@@ -36,6 +38,7 @@ data class LibraryUiState(
 class LibraryViewModel @Inject constructor(
     private val repository: LibraryRepository,
     private val settings: SettingsRepository,
+    gamification: GamificationRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -51,7 +54,8 @@ class LibraryViewModel @Inject constructor(
         settings.settings,
         filter,
         repository.isScanning,
-    ) { all, prefs, filterName, scanning ->
+        gamification.progress,
+    ) { all, prefs, filterName, scanning, progress ->
         val sorted = all.sortedFor(prefs.librarySort)
         LibraryUiState(
             shelves = SHELF_ORDER.associateWith { status -> sorted.filter { it.status == status } },
@@ -59,6 +63,7 @@ class LibraryViewModel @Inject constructor(
             viewMode = prefs.libraryViewMode,
             sort = prefs.librarySort,
             isScanning = scanning,
+            streakDays = progress.currentStreakDays,
             isLoaded = true,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())

@@ -8,7 +8,6 @@
     <string name="nav_shelf">Shelf</string>
     <string name="nav_settings">Settings</string>
 
-    <string name="placeholder_coming_soon">Coming soon</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
@@ -153,6 +152,13 @@
     <string name="personality_steady_description">A little almost every day: the most reliable habit there is.</string>
     <string name="personality_explorer">Explorer</string>
     <string name="personality_explorer_description">You read when the mood strikes, wherever it takes you.</string>
+
+    <!-- Profile / gamification -->
+    <string name="profile_level">Level %1$d</string>
+    <string name="profile_xp_to_next">%1$d / %2$d XP to level %3$d</string>
+    <string name="profile_multiplier">XP multiplier</string>
+    <string name="profile_freezes">Streak freezes</string>
+    <string name="profile_longest">Best streak</string>
 
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>

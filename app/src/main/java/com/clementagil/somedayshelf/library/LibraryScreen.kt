@@ -56,7 +56,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -125,11 +128,21 @@ private fun LibraryScreen(
     onOpen: (LibraryItem) -> Unit,
     onLongPress: (LibraryItem) -> Unit,
 ) {
+    val streakDescription = pluralStringResource(R.plurals.library_streak, state.streakDays, state.streakDays)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    if (state.streakDays > 0) {
+                        Text(
+                            "🔥 ${state.streakDays}",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .semantics { contentDescription = streakDescription },
+                        )
+                    }
                     SortMenu(state.sort, onSort)
                     IconButton(onClick = onToggleView) {
                         if (state.viewMode == LibraryViewMode.GRID) {

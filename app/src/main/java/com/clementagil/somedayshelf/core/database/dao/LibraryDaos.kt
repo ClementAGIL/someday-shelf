@@ -71,6 +71,9 @@ interface BookDao {
     )
     suspend fun markOpened(id: Long, now: Long)
 
+    @Query("SELECT COUNT(*) FROM book WHERE status = 'FINISHED'")
+    fun observeFinishedCount(): Flow<Int>
+
     @Query("SELECT COUNT(*) FROM book WHERE status = 'FINISHED' AND finishedAt >= :fromMs AND finishedAt < :toMs")
     suspend fun countFinishedBetween(fromMs: Long, toMs: Long): Int
 
@@ -147,6 +150,9 @@ interface AudiobookDao {
 
     @Upsert
     suspend fun upsertProgress(progress: AudiobookProgressEntity)
+
+    @Query("SELECT COUNT(*) FROM audiobook WHERE status = 'FINISHED'")
+    fun observeFinishedCount(): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM audiobook WHERE status = 'FINISHED' AND finishedAt >= :fromMs AND finishedAt < :toMs")
     suspend fun countFinishedBetween(fromMs: Long, toMs: Long): Int

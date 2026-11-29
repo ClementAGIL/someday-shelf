@@ -16,4 +16,14 @@
         <item quantity="many">jours</item>
         <item quantity="other">jours</item>
     </plurals>
+    <plurals name="profile_streak_days">
+        <item quantity="one">jour de série</item>
+        <item quantity="many">jours de série</item>
+        <item quantity="other">jours de série</item>
+    </plurals>
+    <plurals name="library_streak">
+        <item quantity="one">Série de lecture : %d jour</item>
+        <item quantity="many">Série de lecture : %d jours</item>
+        <item quantity="other">Série de lecture : %d jours</item>
+    </plurals>
 </resources>

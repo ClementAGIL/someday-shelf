@@ -167,7 +167,10 @@ ui/        theme, shared components, navigation host
 13. **XP is time-based**: 1 XP per active minute × streak multiplier (1.0 + 0.1 per streak day, capped at 2.0), plus a
     50 XP bonus per finished book. Pages earn no XP. Level *n* requires `50·n·(n+1)` cumulative XP.
     A streak day needs at least 5 minutes of reading or listening. One streak freeze is earned per 7 consecutive days (max 2), and a missed day
-    uses one up automatically. When gamification ships, XP and streaks are **backfilled** from the existing sessions.
+    uses one up automatically. **Gamification state is computed, not accumulated:** `GamificationEngine` (pure) recomputes XP, level, streak
+    and freezes from the full session history whenever sessions or finished books change (`GamificationRepository`, debounced, writing
+    only the diffs), so backfilling is automatic and the state self-heals. A session's multiplier comes from the streak carried into its day.
+    The XP bonus counts the books *currently* finished. Today never breaks a streak because the day isn't over.
 14. **Comparison baseline**: a constant "average reader" of 20 min/day, always labelled as a fun comparison.
     **Personality** (`RecapCalculator.personality`, first match wins): binge reader (average session of 45 min or more), night owl (at least 50 % of the time
     starting 21:00–04:59), early bird (05:00–08:59), weekend reader (at least 60 % on Sat/Sun), steady reader (active on at least 70 % of days), otherwise explorer.
@@ -211,7 +214,7 @@ ui/        theme, shared components, navigation host
 - [x] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
 - [x] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,
       auto-show on a new period, recap history
-- [ ] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
+- [x] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
 - [ ] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)
 - [ ] 20. `feat(gamification)`: visual bookshelf of finished-book spines
 - [ ] 21. `chore`: final polish pass (accessibility labels, edge-case sweep, README feature status)

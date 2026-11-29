@@ -37,6 +37,12 @@ interface ReadingSessionDao {
 
     @Query("SELECT startedAt FROM reading_session")
     suspend fun allStartTimes(): List<Long>
+
+    @Query("SELECT * FROM reading_session ORDER BY startedAt")
+    fun observeAll(): Flow<List<ReadingSessionEntity>>
+
+    @Query("UPDATE reading_session SET xpEarned = :xp WHERE id = :id")
+    suspend fun setXp(id: Long, xp: Int)
 }
 
 @Dao
