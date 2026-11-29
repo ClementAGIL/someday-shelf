@@ -3,6 +3,18 @@ package com.clementagil.somedayshelf.gamification
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,18 +52,23 @@ import javax.inject.Inject
 class ShelfViewModel @Inject constructor(gamification: GamificationRepository) : ViewModel() {
     val progress: StateFlow<UserProgressEntity?> =
         gamification.progress.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val unlockedBadges: StateFlow<Map<String, Long>> =
+        gamification.unlockedBadges.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShelfDestination(viewModel: ShelfViewModel = hiltViewModel()) {
     val progress by viewModel.progress.collectAsStateWithLifecycle()
+    val unlocked by viewModel.unlockedBadges.collectAsStateWithLifecycle()
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_shelf)) }) }) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             progress?.let { ProfileHeader(it) }
+            BadgeGrid(unlocked)
         }
     }
 }
@@ -91,6 +108,55 @@ fun ProfileHeader(progress: UserProgressEntity) {
         }
     }
 }
+
+@Composable
+private fun BadgeGrid(unlocked: Map<String, Long>) {
+    Text(
+        stringResource(R.string.badges_title, unlocked.keys.count { Badge.byId(it) != null }, Badge.entries.size),
+        style = MaterialTheme.typography.titleLarge,
+    )
+    // A plain grid inside the scrolling column (the catalogue is small and static).
+    Badge.entries.chunked(BADGES_PER_ROW).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            row.forEach { badge -> BadgeTile(badge, unlocked.containsKey(badge.id), Modifier.weight(1f)) }
+            repeat(BADGES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun BadgeTile(badge: Badge, isUnlocked: Boolean, modifier: Modifier) {
+    val title = stringResource(badge.title)
+    val description = stringResource(badge.description)
+    val state = stringResource(if (isUnlocked) R.string.badge_unlocked else R.string.badge_locked)
+    Column(
+        modifier
+            .alpha(if (isUnlocked) 1f else 0.4f)
+            .clearAndSetSemantics { contentDescription = "$title. $description. $state" },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = if (isUnlocked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+            modifier = Modifier.size(64.dp),
+        ) {
+            Icon(
+                if (isUnlocked) badge.icon else Icons.Outlined.Lock,
+                contentDescription = null,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+        Text(title, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+        Text(
+            description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+private const val BADGES_PER_ROW = 3
 
 @Composable
 private fun Stat(value: String, label: String) {

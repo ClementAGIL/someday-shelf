@@ -158,6 +158,32 @@
     <string name="profile_freezes">Gels de série</string>
     <string name="profile_longest">Meilleure série</string>
 
+    <!-- Badges -->
+    <string name="badges_title">Badges · %1$d / %2$d</string>
+    <string name="badge_unlocked">Débloqué</string>
+    <string name="badge_locked">Verrouillé</string>
+    <string name="badge_unlocked_one">Badge débloqué : %1$s</string>
+    <string name="badge_first_session">Première page</string>
+    <string name="badge_first_session_desc">Lire ou écouter pour la première fois</string>
+    <string name="badge_first_finish">Fin</string>
+    <string name="badge_first_finish_desc">Terminer votre premier livre</string>
+    <string name="badge_ten_finished">Rat de bibliothèque</string>
+    <string name="badge_ten_finished_desc">Terminer 10 livres</string>
+    <string name="badge_big_book">Pavé</string>
+    <string name="badge_big_book_desc">Terminer un livre de plus de 800 pages</string>
+    <string name="badge_three_genres">Exploration</string>
+    <string name="badge_three_genres_desc">Lire des livres de 3 genres</string>
+    <string name="badge_long_haul">Longue haleine</string>
+    <string name="badge_long_haul_desc">Terminer un livre commencé il y a plus de 6 mois</string>
+    <string name="badge_streak_7">En feu</string>
+    <string name="badge_streak_7_desc">Atteindre une série de 7 jours</string>
+    <string name="badge_streak_30">Inarrêtable</string>
+    <string name="badge_streak_30_desc">Atteindre une série de 30 jours</string>
+    <string name="badge_read_10h">Grande lecture</string>
+    <string name="badge_read_10h_desc">Lire pendant 10 heures</string>
+    <string name="badge_listen_100h">Tout ouïe</string>
+    <string name="badge_listen_100h_desc">Écouter pendant 100 heures</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

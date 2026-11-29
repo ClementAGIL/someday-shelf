@@ -160,6 +160,32 @@
     <string name="profile_freezes">Streak freezes</string>
     <string name="profile_longest">Best streak</string>
 
+    <!-- Badges -->
+    <string name="badges_title">Badges · %1$d / %2$d</string>
+    <string name="badge_unlocked">Unlocked</string>
+    <string name="badge_locked">Locked</string>
+    <string name="badge_unlocked_one">Badge unlocked: %1$s</string>
+    <string name="badge_first_session">First page</string>
+    <string name="badge_first_session_desc">Read or listen for the first time</string>
+    <string name="badge_first_finish">The end</string>
+    <string name="badge_first_finish_desc">Finish your first book</string>
+    <string name="badge_ten_finished">Bookworm</string>
+    <string name="badge_ten_finished_desc">Finish 10 books</string>
+    <string name="badge_big_book">Doorstopper</string>
+    <string name="badge_big_book_desc">Finish a book of 800+ pages</string>
+    <string name="badge_three_genres">Explorer</string>
+    <string name="badge_three_genres_desc">Read books from 3 genres</string>
+    <string name="badge_long_haul">Long haul</string>
+    <string name="badge_long_haul_desc">Finish a book started 6+ months ago</string>
+    <string name="badge_streak_7">On fire</string>
+    <string name="badge_streak_7_desc">Reach a 7-day streak</string>
+    <string name="badge_streak_30">Unstoppable</string>
+    <string name="badge_streak_30_desc">Reach a 30-day streak</string>
+    <string name="badge_read_10h">Deep reader</string>
+    <string name="badge_read_10h_desc">Read for 10 hours</string>
+    <string name="badge_listen_100h">All ears</string>
+    <string name="badge_listen_100h_desc">Listen for 100 hours</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 

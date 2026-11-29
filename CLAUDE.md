@@ -215,7 +215,7 @@ ui/        theme, shared components, navigation host
 - [x] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,
       auto-show on a new period, recap history
 - [x] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
-- [ ] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)
+- [x] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)
 - [ ] 20. `feat(gamification)`: visual bookshelf of finished-book spines
 - [ ] 21. `chore`: final polish pass (accessibility labels, edge-case sweep, README feature status)
 

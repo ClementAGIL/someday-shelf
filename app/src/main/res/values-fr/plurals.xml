@@ -26,4 +26,9 @@
         <item quantity="many">Série de lecture : %d jours</item>
         <item quantity="other">Série de lecture : %d jours</item>
     </plurals>
+    <plurals name="badge_unlocked_many">
+        <item quantity="one">%d badge débloqué !</item>
+        <item quantity="many">%d badges débloqués !</item>
+        <item quantity="other">%d badges débloqués !</item>
+    </plurals>
 </resources>

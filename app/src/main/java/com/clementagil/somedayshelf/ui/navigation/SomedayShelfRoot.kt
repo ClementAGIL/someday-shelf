@@ -16,7 +16,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,6 +38,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.model.BookFormat
+import com.clementagil.somedayshelf.gamification.BadgeUnlocksViewModel
 import com.clementagil.somedayshelf.gamification.ShelfDestination
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
@@ -100,7 +105,22 @@ fun SomedayShelfRoot() {
         DeepLinks.consumed()
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val badgeUnlocks: BadgeUnlocksViewModel = hiltViewModel()
+    val resources = LocalResources.current
+    LaunchedEffect(badgeUnlocks) {
+        badgeUnlocks.newBadges.collect { badges ->
+            val message = if (badges.size == 1) {
+                resources.getString(R.string.badge_unlocked_one, resources.getString(badges.first().title))
+            } else {
+                resources.getQuantityString(R.plurals.badge_unlocked_many, badges.size, badges.size)
+            }
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
