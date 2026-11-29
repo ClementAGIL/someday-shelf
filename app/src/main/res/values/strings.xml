@@ -43,6 +43,27 @@
     <string name="reader_page_of">Page %1$d of %2$d</string>
     <string name="reader_percent">%1$d%%</string>
 
+    <string name="reader_settings">Reading settings</string>
+    <string name="reader_settings_font_size">Text size</string>
+    <string name="reader_settings_smaller">Smaller text</string>
+    <string name="reader_settings_larger">Larger text</string>
+    <string name="reader_settings_font">Font</string>
+    <string name="reader_settings_original">Original</string>
+    <string name="reader_settings_font_serif">Serif</string>
+    <string name="reader_settings_font_sans">Sans serif</string>
+    <string name="reader_settings_font_dyslexic">Dyslexia-friendly</string>
+    <string name="reader_settings_line_spacing">Line spacing</string>
+    <string name="reader_settings_compact">Compact</string>
+    <string name="reader_settings_normal">Normal</string>
+    <string name="reader_settings_relaxed">Relaxed</string>
+    <string name="reader_settings_margins">Margins</string>
+    <string name="reader_settings_narrow">Narrow</string>
+    <string name="reader_settings_wide">Wide</string>
+    <string name="reader_settings_page">Page</string>
+    <string name="reader_settings_page_white">White</string>
+    <string name="reader_settings_page_sepia">Sepia</string>
+    <string name="reader_settings_page_black">Black</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 

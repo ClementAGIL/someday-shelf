@@ -41,6 +41,27 @@
     <string name="reader_page_of">Page %1$d sur %2$d</string>
     <string name="reader_percent">%1$d %%</string>
 
+    <string name="reader_settings">Réglages de lecture</string>
+    <string name="reader_settings_font_size">Taille du texte</string>
+    <string name="reader_settings_smaller">Texte plus petit</string>
+    <string name="reader_settings_larger">Texte plus grand</string>
+    <string name="reader_settings_font">Police</string>
+    <string name="reader_settings_original">D’origine</string>
+    <string name="reader_settings_font_serif">Avec empattement</string>
+    <string name="reader_settings_font_sans">Sans empattement</string>
+    <string name="reader_settings_font_dyslexic">Adaptée à la dyslexie</string>
+    <string name="reader_settings_line_spacing">Interligne</string>
+    <string name="reader_settings_compact">Serré</string>
+    <string name="reader_settings_normal">Normal</string>
+    <string name="reader_settings_relaxed">Aéré</string>
+    <string name="reader_settings_margins">Marges</string>
+    <string name="reader_settings_narrow">Étroites</string>
+    <string name="reader_settings_wide">Larges</string>
+    <string name="reader_settings_page">Page</string>
+    <string name="reader_settings_page_white">Blanc</string>
+    <string name="reader_settings_page_sepia">Sépia</string>
+    <string name="reader_settings_page_black">Noir</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

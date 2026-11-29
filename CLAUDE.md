@@ -178,7 +178,7 @@ ui/        theme, shared components, navigation host
 - [x] 5. `feat(library)`: library UI with Someday / Reading now / Finished sections, grid/list toggle, sort (last opened/title/author),
       status filter, item actions (mark finished/unread, remove), empty and permission-lost states
 - [x] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
-- [ ] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
+- [x] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
 - [ ] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
 - [ ] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
 - [ ] 10. `feat(reader)`: CBZ reader through Readium's image navigator, progress + sessions

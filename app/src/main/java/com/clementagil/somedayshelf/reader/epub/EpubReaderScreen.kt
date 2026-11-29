@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,7 +28,9 @@ import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
 import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
+import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
+import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
 import com.clementagil.somedayshelf.reader.readium.ReadiumNavigatorHost
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
@@ -38,7 +44,9 @@ import org.readium.r2.shared.util.AbsoluteUrl
 fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val position by viewModel.position.collectAsStateWithLifecycle()
+    val settings by viewModel.readerSettings.collectAsStateWithLifecycle()
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     // Persist the position as soon as the reader leaves the foreground.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.flush() }
@@ -47,11 +55,13 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
         EpubReaderState.Loading -> ReaderLoading()
         is EpubReaderState.Failed -> ReaderError(s.message, onBack)
         is EpubReaderState.Ready -> {
+            val readerSettings = settings ?: return ReaderLoading()
             ImmersiveMode(chromeVisible)
             Box(Modifier.fillMaxSize()) {
                 EpubNavigator(
                     state = s,
                     initialLocator = remember(s) { viewModel.currentLocator() },
+                    settings = readerSettings,
                     onLocatorChanged = viewModel::onLocatorChanged,
                     onCenterTap = { chromeVisible = !chromeVisible },
                 )
@@ -68,6 +78,18 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
                         listOfNotNull(pos.chapter, page).joinToString(" · ").ifEmpty { null }
                     },
                     progress = position?.progress,
+                    actions = {
+                        IconButton(onClick = { showSettings = true }) {
+                            Icon(Icons.Outlined.FormatSize, stringResource(R.string.reader_settings))
+                        }
+                    },
+                )
+            }
+            if (showSettings) {
+                ReaderSettingsSheet(
+                    settings = readerSettings,
+                    onChange = viewModel::updateReaderSettings,
+                    onDismiss = { showSettings = false },
                 )
             }
         }
@@ -91,6 +113,7 @@ private fun openWebLink(context: Context, url: String) {
 private fun EpubNavigator(
     state: EpubReaderState.Ready,
     initialLocator: org.readium.r2.shared.publication.Locator?,
+    settings: ReaderSettings,
     onLocatorChanged: (org.readium.r2.shared.publication.Locator) -> Unit,
     onCenterTap: () -> Unit,
 ) {
@@ -98,6 +121,7 @@ private fun EpubNavigator(
     val fragmentFactory = remember(state.publication) {
         EpubNavigatorFactory(state.publication).createFragmentFactory(
             initialLocator = initialLocator,
+            initialPreferences = settings.toEpubPreferences(),
             listener = object : EpubNavigatorFragment.Listener {
                 override fun onExternalLinkActivated(url: AbsoluteUrl) = openWebLink(context, url.toString())
             },
@@ -124,5 +148,8 @@ private fun EpubNavigator(
 
     LaunchedEffect(navigator) {
         navigator?.currentLocator?.collect(onLocatorChanged)
+    }
+    LaunchedEffect(navigator, settings) {
+        navigator?.submitPreferences(settings.toEpubPreferences())
     }
 }

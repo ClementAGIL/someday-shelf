@@ -6,12 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.clementagil.somedayshelf.core.model.AppSettings
 import com.clementagil.somedayshelf.core.model.LibrarySort
+import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.core.model.LibraryViewMode
 import com.clementagil.somedayshelf.core.model.ThemeMode
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -65,6 +67,30 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setLibrarySort(sort: LibrarySort) = dataStore.edit { it[Keys.LIBRARY_SORT] = sort.name }
 
+    val readerSettings: Flow<ReaderSettings> = dataStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs ->
+            val defaults = ReaderSettings()
+            ReaderSettings(
+                fontScale = (prefs[Keys.READER_FONT_SCALE] ?: defaults.fontScale)
+                    .coerceIn(ReaderSettings.MIN_FONT_SCALE, ReaderSettings.MAX_FONT_SCALE),
+                font = enumOrDefault(prefs[Keys.READER_FONT], defaults.font),
+                lineSpacing = prefs[Keys.READER_LINE_SPACING]?.takeIf { it in ReaderSettings.LINE_SPACINGS },
+                margins = prefs[Keys.READER_MARGINS]?.takeIf { it in ReaderSettings.MARGINS } ?: defaults.margins,
+                pageTheme = enumOrDefault(prefs[Keys.READER_PAGE_THEME], defaults.pageTheme),
+            )
+        }
+        .distinctUntilChanged()
+
+    suspend fun updateReaderSettings(settings: ReaderSettings) = dataStore.edit { prefs ->
+        prefs[Keys.READER_FONT_SCALE] =
+            settings.fontScale.coerceIn(ReaderSettings.MIN_FONT_SCALE, ReaderSettings.MAX_FONT_SCALE)
+        prefs[Keys.READER_FONT] = settings.font.name
+        if (settings.lineSpacing == null) prefs.remove(Keys.READER_LINE_SPACING) else prefs[Keys.READER_LINE_SPACING] = settings.lineSpacing
+        prefs[Keys.READER_MARGINS] = settings.margins
+        prefs[Keys.READER_PAGE_THEME] = settings.pageTheme.name
+    }
+
     /** Version of the metadata extraction logic that produced the stored library metadata. */
     suspend fun getMetadataVersion(): Int = dataStore.data.first()[Keys.METADATA_VERSION] ?: 0
 
@@ -100,6 +126,11 @@ class SettingsRepository @Inject constructor(
         val LIBRARY_VIEW = stringPreferencesKey("library_view_mode")
         val LIBRARY_SORT = stringPreferencesKey("library_sort")
         val METADATA_VERSION = intPreferencesKey("metadata_version")
+        val READER_FONT_SCALE = floatPreferencesKey("reader_font_scale")
+        val READER_FONT = stringPreferencesKey("reader_font")
+        val READER_LINE_SPACING = floatPreferencesKey("reader_line_spacing")
+        val READER_MARGINS = floatPreferencesKey("reader_margins")
+        val READER_PAGE_THEME = stringPreferencesKey("reader_page_theme")
     }
 
     private companion object {

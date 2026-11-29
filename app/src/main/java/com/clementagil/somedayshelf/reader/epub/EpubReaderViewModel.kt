@@ -9,16 +9,20 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.di.ApplicationScope
+import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.data.ReadingProgressRepository
+import com.clementagil.somedayshelf.data.SettingsRepository
 import com.clementagil.somedayshelf.ui.navigation.ReaderRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
@@ -45,6 +49,7 @@ data class ReadingPosition(val chapter: String?, val page: Int?, val pageCount: 
 class EpubReaderViewModel @Inject constructor(
     savedState: SavedStateHandle,
     private val progressRepository: ReadingProgressRepository,
+    private val settingsRepository: SettingsRepository,
     private val assetRetriever: AssetRetriever,
     private val publicationOpener: PublicationOpener,
     @param:ApplicationScope private val appScope: CoroutineScope,
@@ -54,6 +59,14 @@ class EpubReaderViewModel @Inject constructor(
 
     private val _state = MutableStateFlow<EpubReaderState>(EpubReaderState.Loading)
     val state: StateFlow<EpubReaderState> = _state.asStateFlow()
+
+    /** Null until loaded, so the navigator is created with the right typography (no restyle flash). */
+    val readerSettings: StateFlow<ReaderSettings?> =
+        settingsRepository.readerSettings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun updateReaderSettings(settings: ReaderSettings) {
+        viewModelScope.launch { settingsRepository.updateReaderSettings(settings) }
+    }
 
     private val _position = MutableStateFlow<ReadingPosition?>(null)
     val position: StateFlow<ReadingPosition?> = _position.asStateFlow()
