@@ -19,4 +19,40 @@
         <item>%1$s ne va pas se lire tout seul. 15 minutes ?</item>
         <item>Que se passe-t-il ensuite dans %1$s ? Réponse ce soir.</item>
     </string-array>
+
+    <string-array name="phrases_recap_comparison_more">
+        <item>C’est %1$s le temps de notre lecteur moyen imaginaire. Frimeur·se 😎</item>
+        <item>%1$s le rythme du lecteur moyen que nous avons inventé. Impressionnant !</item>
+        <item>Vous avez devancé notre lecteur moyen fictif, %1$s.</item>
+    </string-array>
+
+    <string-array name="phrases_recap_comparison_less">
+        <item>C’est %1$d %% de notre lecteur moyen imaginaire. Chaque page compte.</item>
+        <item>%1$d %% d’un lecteur moyen inventé. Les petits pas tournent aussi les pages.</item>
+        <item>Vous avez atteint %1$d %% du rythme de notre lecteur fictif. Quelques minutes de plus la prochaine fois ?</item>
+    </string-array>
+
+    <string-array name="phrases_recap_streak">
+        <item>%1$d jours d’affilée. Gardez la flamme 🔥</item>
+        <item>Une série de %1$d jours ! Les habitudes sont faites de jours comme ceux-là.</item>
+        <item>%1$d jours de suite. Votre futur vous dit merci.</item>
+    </string-array>
+
+    <string-array name="phrases_recap_no_streak">
+        <item>Essayez deux jours d’affilée la prochaine fois : les séries grandissent vite.</item>
+        <item>Pas de série cette fois. Demain est parfait pour en commencer une.</item>
+        <item>Une bonne journée en appelle une autre. Une série la prochaine fois ?</item>
+    </string-array>
+
+    <string-array name="phrases_recap_comeback">
+        <item>Bon retour ! Reprendre un livre, c’est le plus difficile.</item>
+        <item>Vous êtes revenu·e à votre étagère. Tout est là.</item>
+        <item>Après une pause, un retour. Bien joué.</item>
+    </string-array>
+
+    <string-array name="phrases_recap_closing">
+        <item>À la prochaine sur l’étagère.</item>
+        <item>Même heure la période prochaine ? Vos livres vous attendent.</item>
+        <item>C’est tout pour cette fois. Allez lire quelque chose de merveilleux.</item>
+    </string-array>
 </resources>

@@ -128,6 +128,32 @@
     <string name="stats_empty">No reading or listening in this period yet.</string>
     <string name="stats_chart_description">Reading and listening time chart for %1$s</string>
 
+    <!-- Recap -->
+    <string name="recaps_title">Recaps</string>
+    <string name="recaps_empty">Your first recap appears once a week with some reading is over.</string>
+    <string name="recap_close">Close recap</string>
+    <string name="recap_done">Done</string>
+    <string name="recap_title_week">Your week in books</string>
+    <string name="recap_title_month">Your month in books</string>
+    <string name="recap_title_year">Your year in books</string>
+    <string name="recap_swipe_hint">Swipe to see how it went →</string>
+    <string name="recap_split">%1$s reading · %2$s listening</string>
+    <string name="recap_fun_baseline">Just for fun: our “average reader” is made up and reads 20 minutes a day.</string>
+    <string name="recap_streak_title">Longest streak</string>
+    <string name="recap_personality_title">Your reading personality</string>
+    <string name="personality_binge">Binge reader</string>
+    <string name="personality_binge_description">When you sit down with a book, you really sit down: long, deep sessions.</string>
+    <string name="personality_night_owl">Night owl</string>
+    <string name="personality_night_owl_description">Most of your reading happens after 9 pm, when the world goes quiet.</string>
+    <string name="personality_early_bird">Early bird</string>
+    <string name="personality_early_bird_description">You start the day with a book before anything else.</string>
+    <string name="personality_weekend">Weekend reader</string>
+    <string name="personality_weekend_description">Saturdays and Sundays are for stories.</string>
+    <string name="personality_steady">Steady reader</string>
+    <string name="personality_steady_description">A little almost every day: the most reliable habit there is.</string>
+    <string name="personality_explorer">Explorer</string>
+    <string name="personality_explorer_description">You read when the mood strikes, wherever it takes you.</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 

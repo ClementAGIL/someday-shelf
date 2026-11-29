@@ -43,6 +43,10 @@ import com.clementagil.somedayshelf.reader.paged.ComicReaderViewModel
 import com.clementagil.somedayshelf.reader.paged.PagedReaderDestination
 import com.clementagil.somedayshelf.reader.pdf.PdfReaderViewModel
 import com.clementagil.somedayshelf.reader.txt.TxtReaderDestination
+import com.clementagil.somedayshelf.recap.RecapDestination
+import com.clementagil.somedayshelf.recap.RecapHistoryDestination
+import com.clementagil.somedayshelf.recap.RecapPeriod
+import com.clementagil.somedayshelf.recap.RecapPromptViewModel
 import com.clementagil.somedayshelf.settings.SettingsDestination
 import com.clementagil.somedayshelf.stats.StatsDestination
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
@@ -66,6 +70,8 @@ private val topLevelDestinations = listOf(
 private fun NavDestination?.isIn(routeClass: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(routeClass) } == true
 
+private fun RecapPeriod.toRoute() = RecapRoute(type.name, start.toEpochDay())
+
 /** Ebook formats that have a reader. */
 private val READABLE_FORMATS = BookFormat.entries.toSet()
 
@@ -75,6 +81,15 @@ fun SomedayShelfRoot() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = topLevelDestinations.any { currentDestination.isIn(it.routeClass) }
+
+    // A recap of the period that just ended is shown once, unless the app was opened from a notification.
+    val recapPrompt: RecapPromptViewModel = hiltViewModel()
+    val pendingRecap by recapPrompt.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingRecap) {
+        val period = pendingRecap ?: return@LaunchedEffect
+        if (DeepLinks.pending.value == null) navController.navigate(period.toRoute())
+        recapPrompt.consumed()
+    }
 
     val deepLink by DeepLinks.pending.collectAsStateWithLifecycle()
     LaunchedEffect(deepLink) {
@@ -138,7 +153,14 @@ fun SomedayShelfRoot() {
                 }
             }
             composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
-            composable<StatsRoute> { StatsDestination() }
+            composable<StatsRoute> { StatsDestination(onOpenRecaps = { navController.navigate(RecapHistoryRoute) }) }
+            composable<RecapHistoryRoute> {
+                RecapHistoryDestination(
+                    onBack = { navController.popBackStack() },
+                    onOpen = { navController.navigate(it.toRoute()) },
+                )
+            }
+            composable<RecapRoute> { RecapDestination(onClose = { navController.popBackStack() }) }
             composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }
             composable<SettingsRoute> { SettingsDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
         }

@@ -34,6 +34,9 @@ interface ReadingSessionDao {
 
     @Query("SELECT MIN(startedAt) FROM reading_session")
     suspend fun firstSessionStart(): Long?
+
+    @Query("SELECT startedAt FROM reading_session")
+    suspend fun allStartTimes(): List<Long>
 }
 
 @Dao

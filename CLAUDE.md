@@ -169,6 +169,8 @@ ui/        theme, shared components, navigation host
     A streak day needs at least 5 minutes of reading or listening. One streak freeze is earned per 7 consecutive days (max 2), and a missed day
     uses one up automatically. When gamification ships, XP and streaks are **backfilled** from the existing sessions.
 14. **Comparison baseline**: a constant "average reader" of 20 min/day, always labelled as a fun comparison.
+    **Personality** (`RecapCalculator.personality`, first match wins): binge reader (average session of 45 min or more), night owl (at least 50 % of the time
+    starting 21:00–04:59), early bird (05:00–08:59), weekend reader (at least 60 % on Sat/Sun), steady reader (active on at least 70 % of days), otherwise explorer.
 15. **Phrase pools** live in `string-array` resources (en + fr) per category. `RecapPhraseSelector` excludes the
     last N = 3 used indices per pool, and that history is stored in DataStore.
 16. **Recaps** are computed on demand from `ReadingSession` rows; nothing is snapshotted. On launch, if the most recently completed
@@ -207,7 +209,7 @@ ui/        theme, shared components, navigation host
 - [x] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),
       permission flow, tap opens the current book
 - [x] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
-- [ ] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,
+- [x] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,
       auto-show on a new period, recap history
 - [ ] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
 - [ ] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)

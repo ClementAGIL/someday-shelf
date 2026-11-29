@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The number is shown separately; French uses the singular for both 0 and 1 ("0 page lue"), which is what "one" covers. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity">
+    <plurals name="recap_pages_read">
+        <item quantity="one">page lue</item>
+        <item quantity="many">pages lues</item>
+        <item quantity="other">pages lues</item>
+    </plurals>
+    <plurals name="recap_books_finished">
+        <item quantity="one">livre terminé</item>
+        <item quantity="many">livres terminés</item>
+        <item quantity="other">livres terminés</item>
+    </plurals>
+    <plurals name="recap_days">
+        <item quantity="one">jour</item>
+        <item quantity="many">jours</item>
+        <item quantity="other">jours</item>
+    </plurals>
+</resources>

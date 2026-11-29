@@ -126,6 +126,32 @@
     <string name="stats_empty">Aucune lecture ni écoute sur cette période pour l’instant.</string>
     <string name="stats_chart_description">Graphique du temps de lecture et d’écoute pour %1$s</string>
 
+    <!-- Recap -->
+    <string name="recaps_title">Bilans</string>
+    <string name="recaps_empty">Votre premier bilan apparaîtra à la fin d’une semaine avec un peu de lecture.</string>
+    <string name="recap_close">Fermer le bilan</string>
+    <string name="recap_done">Terminé</string>
+    <string name="recap_title_week">Votre semaine en livres</string>
+    <string name="recap_title_month">Votre mois en livres</string>
+    <string name="recap_title_year">Votre année en livres</string>
+    <string name="recap_swipe_hint">Balayez pour voir le bilan →</string>
+    <string name="recap_split">%1$s de lecture · %2$s d’écoute</string>
+    <string name="recap_fun_baseline">Juste pour s’amuser : notre « lecteur moyen » est inventé et lit 20 minutes par jour.</string>
+    <string name="recap_streak_title">Plus longue série</string>
+    <string name="recap_personality_title">Votre profil de lecture</string>
+    <string name="personality_binge">Lecteur·rice marathon</string>
+    <string name="personality_binge_description">Quand vous lisez, c’est pour de bon : de longues sessions profondes.</string>
+    <string name="personality_night_owl">Oiseau de nuit</string>
+    <string name="personality_night_owl_description">Vous lisez surtout après 21 h, quand tout devient calme.</string>
+    <string name="personality_early_bird">Lève-tôt</string>
+    <string name="personality_early_bird_description">Vous commencez la journée avec un livre avant tout le reste.</string>
+    <string name="personality_weekend">Lecteur·rice du week-end</string>
+    <string name="personality_weekend_description">Les samedis et dimanches sont faits pour les histoires.</string>
+    <string name="personality_steady">Lecteur·rice régulier·e</string>
+    <string name="personality_steady_description">Un peu presque chaque jour : l’habitude la plus solide qui soit.</string>
+    <string name="personality_explorer">Explorateur·rice</string>
+    <string name="personality_explorer_description">Vous lisez au gré de vos envies, où qu’elles vous mènent.</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="recap_pages_read">
+        <item quantity="one">page read</item>
+        <item quantity="other">pages read</item>
+    </plurals>
+    <plurals name="recap_books_finished">
+        <item quantity="one">book finished</item>
+        <item quantity="other">books finished</item>
+    </plurals>
+    <plurals name="recap_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+</resources>

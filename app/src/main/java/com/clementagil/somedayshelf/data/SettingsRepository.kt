@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -90,6 +91,12 @@ class SettingsRepository @Inject constructor(
         prefs[Keys.READER_MARGINS] = settings.margins
         prefs[Keys.READER_PAGE_THEME] = settings.pageTheme.name
     }
+
+    /** Start (epoch day) of the most recent recap of [type] already shown; recaps are auto-shown once. */
+    suspend fun lastSeenRecapStart(type: String): Long? = dataStore.data.first()[longPreferencesKey("last_seen_recap_$type")]
+
+    suspend fun setLastSeenRecapStart(type: String, epochDay: Long) =
+        dataStore.edit { it[longPreferencesKey("last_seen_recap_$type")] = epochDay }
 
     /** Version of the metadata extraction logic that produced the stored library metadata. */
     suspend fun getMetadataVersion(): Int = dataStore.data.first()[Keys.METADATA_VERSION] ?: 0

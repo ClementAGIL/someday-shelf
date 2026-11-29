@@ -22,4 +22,46 @@
         <item>%1$s won\'t read itself. 15 minutes?</item>
         <item>How does %1$s continue? Find out tonight.</item>
     </string-array>
+
+    <!-- %1$s = ratio such as "3×". A fun comparison, never a statistic. -->
+    <string-array name="phrases_recap_comparison_more">
+        <item>That\'s %1$s the time of our imaginary average reader. Show-off 😎</item>
+        <item>%1$s the reading time of the average reader we made up. Impressive!</item>
+        <item>You out-read our pretend average reader %1$s over.</item>
+    </string-array>
+
+    <!-- %1$d = percentage of the fun baseline. -->
+    <string-array name="phrases_recap_comparison_less">
+        <item>That\'s %1$d%% of our imaginary average reader. Every page counts.</item>
+        <item>%1$d%% of a made-up average reader. Small steps still turn pages.</item>
+        <item>You reached %1$d%% of our pretend reader\'s pace. Next time, a few more minutes?</item>
+    </string-array>
+
+    <!-- %1$d = consecutive days (2 or more). -->
+    <string-array name="phrases_recap_streak">
+        <item>%1$d days in a row. Keep the fire going 🔥</item>
+        <item>A %1$d-day streak! Habits are made of days like these.</item>
+        <item>%1$d days back to back. Your future self says thanks.</item>
+    </string-array>
+
+    <!-- No placeholders. -->
+    <string-array name="phrases_recap_no_streak">
+        <item>Try two days in a row next time: streaks add up fast.</item>
+        <item>No streak this time. Tomorrow is a great day to start one.</item>
+        <item>One good day leads to another. Start a streak next time?</item>
+    </string-array>
+
+    <!-- No placeholders. -->
+    <string-array name="phrases_recap_comeback">
+        <item>Welcome back! Picking a book up again is the hardest part.</item>
+        <item>You came back to your shelf. That\'s the whole trick.</item>
+        <item>After a break, a comeback. Nicely done.</item>
+    </string-array>
+
+    <!-- No placeholders. -->
+    <string-array name="phrases_recap_closing">
+        <item>See you next time on the shelf.</item>
+        <item>Same time next period? Your books will be here.</item>
+        <item>That\'s a wrap. Now go read something wonderful.</item>
+    </string-array>
 </resources>

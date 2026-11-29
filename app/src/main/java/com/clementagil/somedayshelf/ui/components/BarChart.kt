@@ -41,6 +41,7 @@ fun StackedBarChart(
     animationKey: Any,
     modifier: Modifier = Modifier,
     chartHeight: Dp = 180.dp,
+    labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(animationKey) {
@@ -71,7 +72,7 @@ fun StackedBarChart(
                 Text(
                     it.label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = labelColor,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,

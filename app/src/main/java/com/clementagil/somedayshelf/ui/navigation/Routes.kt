@@ -17,3 +17,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class ReaderRoute(val bookId: Long, val format: String)
 
 @Serializable data class PlayerRoute(val audiobookId: Long)
+
+/** [type] is a [com.clementagil.somedayshelf.recap.RecapType] name; [startEpochDay] the period's first day. */
+@Serializable data class RecapRoute(val type: String, val startEpochDay: Long)
+
+@Serializable data object RecapHistoryRoute

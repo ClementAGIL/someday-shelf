@@ -24,6 +24,24 @@ enum class PhrasePool(@param:ArrayRes val arrayRes: Int, val key: String) {
 
     /** Daily reminder about a book in progress. %1$s = title. */
     REMINDER_IN_PROGRESS(R.array.phrases_reminder_in_progress, "reminder_in_progress"),
+
+    /** More than the fun baseline. %1$s = ratio, e.g. "3×". */
+    RECAP_COMPARISON_MORE(R.array.phrases_recap_comparison_more, "recap_comparison_more"),
+
+    /** Less than the fun baseline. %1$d = percentage of it. */
+    RECAP_COMPARISON_LESS(R.array.phrases_recap_comparison_less, "recap_comparison_less"),
+
+    /** Longest streak of 2+ days. %1$d = days. */
+    RECAP_STREAK(R.array.phrases_recap_streak, "recap_streak"),
+
+    /** No streak of 2+ days. No placeholders. */
+    RECAP_NO_STREAK(R.array.phrases_recap_no_streak, "recap_no_streak"),
+
+    /** Nothing in the previous period, something in this one. No placeholders. */
+    RECAP_COMEBACK(R.array.phrases_recap_comeback, "recap_comeback"),
+
+    /** Last slide. No placeholders. */
+    RECAP_CLOSING(R.array.phrases_recap_closing, "recap_closing"),
 }
 
 /** Pure selection rule: uniform random choice among the indices not used recently. */
