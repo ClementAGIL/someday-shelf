@@ -1,0 +1,179 @@
+# CLAUDE.md — Someday Shelf
+
+Personal Android app: read ebooks (EPUB, PDF, CBZ, TXT) and listen to audiobooks,
+with progress tracking, stats, recaps, a daily reminder and light gamification.
+The full product spec is [docs/SPEC.md](docs/SPEC.md). This file holds the **working rules**,
+the **technical decisions** (including the places where we deliberately depart from the spec) and the **plan**.
+Keep it up to date in the same commit as the change it describes.
+
+---
+
+## 1. Working rules (non-negotiable)
+
+### Per-feature workflow
+Every feature in the plan (§4) goes through these steps, in order:
+
+1. **Implement** on `main`, scoped to that one feature. Don't slip unrelated refactors in.
+2. **Build gate**: `./gradlew assembleDebug lintDebug` must pass. Kotlin warnings are errors
+   (`allWarningsAsErrors = true`), and lint must report no errors. If a warning really can't be avoided,
+   suppress it at the narrowest scope and leave a comment explaining why.
+3. **Device check**: if `adb devices` lists a device (the user's phone over USB, or failing that the `Pixel_10_Pro` emulator):
+   install, launch, exercise the feature (driven with `adb shell input` / `uiautomator dump`),
+   capture `screencap`, and check `logcat` for `FATAL EXCEPTION` / ANR. Keep screenshots in the
+   scratchpad, never in the repo. If no device is available, write `Device check: not performed` in the commit.
+4. **Self-review** of the full diff (`git diff --staged`) against this checklist, then fix what it turns up and re-run the build gate:
+   - Incorrect behavior, missing requirements from SPEC.md, edge cases (empty library, missing/moved
+     file, revoked SAF permission, corrupt file, 0-length audio, midnight/timezone boundaries, process death).
+   - Security: no exported components without reason, no logging of file contents/URIs at info level,
+     zip/path traversal in archives, intents validated.
+   - Performance regressions (main-thread I/O, unbounded bitmaps, N+1 queries, recomposition storms),
+     race conditions (concurrent progress writes, service/UI lifecycle), backward compatibility breaks
+     (Room schema needs a migration, DataStore key renames, persisted URI formats).
+   - Unnecessary complexity, duplicate logic, dead code, debug artifacts (`println`, `Log.d` spam, TODO without plan, commented-out code).
+5. **Commit**: one commit per feature, Conventional Commits style (`feat(reader): …`, `chore: …`, `fix: …`).
+   The body includes a short `Review:` paragraph (what the review found and fixed) and a `Device check:` line.
+   Tick the feature in §4 within the same commit.
+6. **Push** to `origin main` once the commit is in.
+
+### Code rules
+- Kotlin + Jetpack Compose only, with no XML layouts. The one exception is the XML resources Android requires (strings, themes for the splash/window, locale config, file provider paths).
+- MVVM + Repository. Composables receive state and lambdas and never touch a DAO, a Context-based API or a player directly.
+  ViewModels expose `StateFlow<UiState>`. Repositories own all I/O, and that I/O runs on injected dispatchers.
+- Every user-visible string goes in `res/values/strings.xml` **and** `res/values-fr/strings.xml`. Never hardcode a string.
+- Hilt for DI, and no manual singletons.
+- No unit tests for now (user decision). Keep the code testable anyway: pure logic (streak, XP, stats bucketing, phrase selection, personality) lives in plain classes with no Android dependency.
+- **Room schema changes always ship with a migration.** The user installs on a real phone throughout development, so a destructive migration would wipe their library and stats. Schemas are exported to `app/schemas/`.
+- Files are referenced by their SAF `content://` URI and are **never copied** into app storage. Covers and derived thumbnails are the exception and live in `filesDir/covers/`.
+
+### When to stop and ask the user
+- A spec requirement turns out to be infeasible or needs a stack change.
+- A device-check failure I can't diagnose after a reasonable attempt.
+- Anything destructive outside the repo (for example deleting files on the phone).
+
+---
+
+## 2. Environment
+- Windows 11, JDK 17 (`C:\Program Files\Java\jdk-17`), Android SDK at `%LOCALAPPDATA%\Android\Sdk`
+  (platforms 34/36/36.1/37, build-tools 34–36), emulator AVD `Pixel_10_Pro`.
+- Remote: `origin` = github.com/ClementAGIL/someday-shelf, working branch `main`.
+- Test content for device checks (public-domain EPUB/PDF/LibriVox MP3) is pushed to
+  `/sdcard/Download/SomedayShelfTest/` on the device, and never committed.
+
+---
+
+## 3. Technical decisions
+
+### Stack (latest stable versions as of 2026-11-29; pinned in `gradle/libs.versions.toml`)
+| Concern | Choice |
+| --- | --- |
+| Build | AGP 9.5.x (built-in Kotlin), Kotlin 2.4.21, KSP 2.3.x, Gradle version catalog |
+| SDK | minSdk 26, compileSdk 36, targetSdk 36 |
+| UI | Compose BOM 2026.11.01, Material 3, Navigation Compose 2.10 with type-safe `@Serializable` routes |
+| DI | Hilt 2.60.x (+ hilt-work, hilt-navigation-compose) |
+| DB | Room 2.8.x with exported schemas |
+| Settings | DataStore Preferences |
+| EPUB + CBZ | Readium Kotlin Toolkit 3.4.0 (shared, streamer, navigator) |
+| PDF | Platform `PdfRenderer` |
+| Audio | Media3 1.11.x (ExoPlayer, session) |
+| Background | WorkManager 2.12 (library scan, daily reminder) |
+| Images | Coil 3 (covers) |
+| Charts | Hand-rolled Compose `Canvas` bar chart (no chart dependency) |
+
+### Package layout (single `app` module, package `com.clementagil.somedayshelf`)
+```
+core/      database (entities, DAOs, migrations), datastore, di, dispatchers, util
+data/      repositories (library, progress, session, stats, gamification, settings)
+library/   SAF folders, scanner worker, metadata/cover extraction, library UI
+reader/    epub/, pdf/, cbz/, txt/, common/ (session tracking, reader prefs)
+player/    PlaybackService (MediaSessionService), player UI, mini-player
+settings/  settings UI, locale & theme application
+reminder/  daily reminder worker + scheduling
+phrases/   phrase pools + RecapPhraseSelector (shared by reminder & recap)
+stats/     aggregation + stats UI + Canvas charts
+recap/     recap computation, personality inference, recap UI + history
+gamification/ XP, levels, streaks, badges, bookshelf
+ui/        theme, shared components, navigation host
+```
+
+### Decisions and deviations from SPEC.md
+1. **EPUB pagination**: use Readium's own paginated `EpubNavigatorFragment`, not a `ViewPager2` wrapper.
+   Readium already paginates with swipe, and wrapping it in a pager breaks its locators and gestures.
+   It is hosted in Compose through `AndroidFragment`, and the activity is an `AppCompatActivity` (which is a `FragmentActivity`).
+2. **CBZ through Readium** (`ImageNavigatorFragment`): Readium parses CBZ natively, so there's no custom zip code
+   and no zip-traversal risk. CBR is out of scope because it would need a RAR library.
+3. **TXT**: our own Compose reader, paginated with `TextMeasurer`. The position is stored as a character offset in
+   `progressLocator`, so it survives font-size changes. Files over 10 MB are rejected at import.
+4. **Language**: `AppCompatDelegate.setApplicationLocales` is the **only** source of truth,
+   persisted through `autoStoreLocales` (API < 33) or the system (API 33+). The spec says to also store it in DataStore,
+   but we deliberately don't: a second copy would drift as soon as the user changes the per-app language in system settings.
+5. **Reminder**: WorkManager, approximate timing (user decision). It's implemented as a self-rescheduling
+   `OneTimeWorkRequest` with `initialDelay` set to the next enabled day/time (unique work, `REPLACE` on settings change),
+   because periodic work can't be anchored to a clock time. On fire it checks the enabled days and smart suppression (the user already read today),
+   picks the copy from the phrase pool, and reschedules itself. `POST_NOTIFICATIONS` is requested when the reminder is enabled (API 33+).
+6. **Audiobook grouping**: every folder that directly contains audio files is one `Audiobook`, with tracks sorted by
+   track-number tag, then by natural filename order. A loose audio file in the root folder becomes its own audiobook.
+   Title/author come from the album/artist tags, falling back to the folder name.
+7. **M4B chapters as virtual tracks**: `AudiobookTrack` gets extra `startOffsetMs` / `endOffsetMs` columns, which aren't in the spec.
+   Several tracks can share one `filePath`, and playback uses `MediaItem.ClippingConfiguration`. Chapters come from a
+   small MP4 box parser (Nero `chpl` atom, then the QuickTime chapter text track). If neither yields chapters, the file is one track.
+8. **Extra data columns, not in the spec**: `Book.firstOpenedAt` (for the "finished a book started 6+ months ago" badge),
+   `Book.subjects` (EPUB `dc:subject`, for the 3+ genres badge), `Book.isMissing` / `Audiobook.isMissing`
+   (the file has disappeared from the folder: keep the history and grey it out), `UnlockedBadge` table, `LibraryFolder` table
+   (persisted tree URIs), `UserProgress.streakFreezes`.
+9. **Whole schema up front**: every entity, including stats and gamification, is created in the data-layer commit,
+   so later features need few or no migrations.
+10. **Session tracking**: each session row is inserted when it starts and updated as a heartbeat every 30 s, so a crash loses at most 30 s.
+    An ebook session ends on pause/background or after 5 min with no page turn, counting the time up to the last turn.
+    Sessions under 10 s are discarded. `pagesRead` counts distinct forward page turns.
+    An audiobook session is one continuous playing period. A session that spans midnight is attributed to its start day.
+11. **Status transitions**: unread → reading on first open. Reading → finished when progress reaches 98% or more (ebook) or playback hits
+    `STATE_ENDED` on the last track (audiobook), or when the user marks it manually. Both directions can be undone manually.
+12. **Weeks start on Monday** (ISO) for stats and recaps, with dates in the device's current zone.
+13. **XP is time-based**: 1 XP per active minute × streak multiplier (1.0 + 0.1 per streak day, capped at 2.0), plus a
+    50 XP bonus per finished book. Pages earn no XP. Level *n* requires `50·n·(n+1)` cumulative XP.
+    A streak day needs at least 5 minutes of reading or listening. One streak freeze is earned per 7 consecutive days (max 2), and a missed day
+    uses one up automatically. When gamification ships, XP and streaks are **backfilled** from the existing sessions.
+14. **Comparison baseline**: a constant "average reader" of 20 min/day, always labelled as a fun comparison.
+15. **Phrase pools** live in `string-array` resources (en + fr) per category. `RecapPhraseSelector` excludes the
+    last N = 3 used indices per pool, and that history is stored in DataStore.
+16. **Recaps** are computed on demand from `ReadingSession` rows; nothing is snapshotted. On launch, if the most recently completed
+    week/month/year has data and hasn't been seen yet (tracked in DataStore), the recap is shown full-screen.
+17. **Backup**: `allowBackup=false`. SAF URI grants don't survive a restore, and cloud sync is a non-goal.
+18. **Debug builds only** for now; no release signing or R8 configuration yet.
+
+---
+
+## 4. Plan (one commit per item, ticked when committed)
+
+- [x] 0. `docs`: README, CLAUDE.md (rules, decisions, plan), spec moved to `docs/SPEC.md`
+- [ ] 1. `chore`: project scaffold. Gradle wrapper, version catalog, Hilt application, `AppCompatActivity` + Compose,
+      Material 3 theme (light/dark/system, wired to a default for now), navigation shell (Library / Stats / Shelf / Settings),
+      en/fr string skeleton, locale config, launcher icon
+- [ ] 2. `feat(data)`: Room database with every entity, DAOs, exported schema v1, DataStore settings, repositories skeleton
+- [ ] 3. `feat(library)`: SAF folder picker + persisted permissions, scanner `CoroutineWorker` (recursive scan,
+      add/update/mark missing, audiobook grouping), rescan, folder management
+- [ ] 4. `feat(library)`: metadata & cover extraction. EPUB/CBZ via Readium (title, author, subjects, cover); PDF filename + first page;
+      audio tags, embedded art, duration, M4B chapter parsing into virtual tracks
+- [ ] 5. `feat(library)`: library UI with Someday / Reading now / Finished sections, grid/list toggle, sort (last opened/title/author),
+      status filter, item actions (mark finished/unread, remove), empty and permission-lost states
+- [ ] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
+- [ ] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
+- [ ] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
+- [ ] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
+- [ ] 10. `feat(reader)`: CBZ reader through Readium's image navigator, progress + sessions
+- [ ] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
+- [ ] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,
+      chapter list, position persistence (every 5 s + on pause/stop), resume, notification/lockscreen controls
+- [ ] 13. `feat(player)`: sleep timer, mini-player on main screens, listening sessions, finished detection
+- [ ] 14. `feat(settings)`: settings screen with language EN/FR (in-app locale), theme Light/Dark/System
+- [ ] 15. `feat(reminder)`: phrase-pool system + `RecapPhraseSelector`, daily reminder (enable, time, days of week, smart suppression),
+      permission flow, tap opens the current book
+- [ ] 16. `feat(stats)`: aggregates (pages, minutes listened, combined time) for week/month/year/all-time, Canvas bar charts
+- [ ] 17. `feat(recap)`: weekly/monthly/yearly recap (swipeable, animated counters/bars), personality tag, fun comparison,
+      auto-show on a new period, recap history
+- [ ] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
+- [ ] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)
+- [ ] 20. `feat(gamification)`: visual bookshelf of finished-book spines
+- [ ] 21. `chore`: final polish pass (accessibility labels, edge-case sweep, README feature status)
+
+**Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.
