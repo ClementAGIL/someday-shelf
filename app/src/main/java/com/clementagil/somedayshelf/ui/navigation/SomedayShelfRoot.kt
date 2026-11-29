@@ -27,11 +27,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.model.BookFormat
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
 import com.clementagil.somedayshelf.reader.epub.EpubReaderDestination
+import com.clementagil.somedayshelf.reader.pdf.PdfReaderDestination
 import com.clementagil.somedayshelf.library.folders.FoldersDestination
 import com.clementagil.somedayshelf.ui.components.PlaceholderScreen
 import kotlin.reflect.KClass
@@ -52,6 +54,9 @@ private val topLevelDestinations = listOf(
 
 private fun NavDestination?.isIn(routeClass: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(routeClass) } == true
+
+/** Ebook formats that have a reader so far. */
+private val READABLE_FORMATS = setOf(BookFormat.EPUB, BookFormat.PDF)
 
 @Composable
 fun SomedayShelfRoot() {
@@ -92,11 +97,19 @@ fun SomedayShelfRoot() {
             composable<LibraryRoute> {
                 LibraryDestination(
                     onManageFolders = { navController.navigate(FoldersRoute) },
-                    canOpen = { it is LibraryItem.Ebook && it.book.format == BookFormat.EPUB },
-                    onOpen = { item -> navController.navigate(ReaderRoute(item.id)) },
+                    canOpen = { it is LibraryItem.Ebook && it.book.format in READABLE_FORMATS },
+                    onOpen = { item ->
+                        if (item is LibraryItem.Ebook) navController.navigate(ReaderRoute(item.id, item.book.format.name))
+                    },
                 )
             }
-            composable<ReaderRoute> { EpubReaderDestination(onBack = navController::popBackStack) }
+            composable<ReaderRoute> { entry ->
+                val onBack: () -> Unit = { navController.popBackStack() }
+                when (entry.toRoute<ReaderRoute>().format) {
+                    BookFormat.PDF.name -> PdfReaderDestination(onBack)
+                    else -> EpubReaderDestination(onBack)
+                }
+            }
             composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
             composable<StatsRoute> { PlaceholderScreen(R.string.nav_stats) }
             composable<ShelfRoute> { PlaceholderScreen(R.string.nav_shelf) }

@@ -183,7 +183,7 @@ ui/        theme, shared components, navigation host
 - [x] 6. `feat(reader)`: EPUB reader (Readium paginated navigator), debounced locator save + save on pause, resume, status transitions
 - [x] 7. `feat(reader)`: reading preferences (font size, family, line spacing, margins, white/sepia/black page theme)
 - [x] 8. `feat(sessions)`: `ReadingSession` tracker (heartbeat, idle cutoff, page counting) wired into the EPUB reader
-- [ ] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
+- [x] 9. `feat(reader)`: PDF reader (PdfRenderer, horizontal pager, serialized renderer, bitmap LRU cache, pinch zoom), progress + sessions
 - [ ] 10. `feat(reader)`: CBZ reader through Readium's image navigator, progress + sessions
 - [ ] 11. `feat(reader)`: TXT reader (TextMeasurer pagination, char-offset position), progress + sessions
 - [ ] 12. `feat(player)`: Media3 `PlaybackService`, multi-track playlist (including clipped M4B chapters), player UI, speed 0.75–3×,

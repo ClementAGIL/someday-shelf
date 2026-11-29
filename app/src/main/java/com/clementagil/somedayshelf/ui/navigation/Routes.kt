@@ -13,4 +13,5 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object FoldersRoute
 
-@Serializable data class ReaderRoute(val bookId: Long)
+/** [format] is a [com.clementagil.somedayshelf.core.model.BookFormat] name; it selects the reader. */
+@Serializable data class ReaderRoute(val bookId: Long, val format: String)

@@ -38,6 +38,7 @@
     <!-- Reader -->
     <string name="reader_error_missing">Ce livre n’est plus disponible. Vérifiez que son fichier est toujours dans votre dossier.</string>
     <string name="reader_error_open">Impossible d’ouvrir ce livre. Le fichier est peut-être endommagé ou dans un format non pris en charge.</string>
+    <string name="reader_error_protected">Ce PDF est protégé par un mot de passe et ne peut pas être ouvert.</string>
     <string name="reader_page_of">Page %1$d sur %2$d</string>
     <string name="reader_percent">%1$d %%</string>
 

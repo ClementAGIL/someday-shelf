@@ -40,6 +40,7 @@
     <!-- Reader -->
     <string name="reader_error_missing">This book is no longer available. Check that its file is still in your library folder.</string>
     <string name="reader_error_open">This book could not be opened. The file may be damaged or in an unsupported format.</string>
+    <string name="reader_error_protected">This PDF is password-protected and cannot be opened.</string>
     <string name="reader_page_of">Page %1$d of %2$d</string>
     <string name="reader_percent">%1$d%%</string>
 

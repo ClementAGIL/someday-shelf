@@ -1,0 +1,177 @@
+package com.clementagil.somedayshelf.reader.pdf
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.reader.common.ImmersiveMode
+import com.clementagil.somedayshelf.reader.common.ReaderChrome
+import com.clementagil.somedayshelf.reader.common.ReaderError
+import com.clementagil.somedayshelf.reader.common.ReaderLoading
+
+@Composable
+fun PdfReaderDestination(onBack: () -> Unit, viewModel: PdfReaderViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    when (val s = state) {
+        PdfReaderState.Loading -> ReaderLoading()
+        is PdfReaderState.Failed -> ReaderError(s.message, onBack)
+        is PdfReaderState.Ready -> {
+            LifecycleStartEffect(viewModel) {
+                viewModel.onReaderVisible()
+                onStopOrDispose { viewModel.onReaderHidden() }
+            }
+            PdfReader(s, onBack, viewModel::onPageChanged)
+        }
+    }
+}
+
+@Composable
+private fun PdfReader(state: PdfReaderState.Ready, onBack: () -> Unit, onPageChanged: (Int) -> Unit) {
+    var chromeVisible by rememberSaveable { mutableStateOf(false) }
+    var zoomed by remember { mutableStateOf(false) }
+    val pagerState = rememberPagerState(initialPage = state.initialPage) { state.renderer.pageCount }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect(onPageChanged)
+    }
+    ImmersiveMode(chromeVisible)
+
+    Box(Modifier.fillMaxSize().background(Color(0xFF303030))) {
+        HorizontalPager(
+            state = pagerState,
+            beyondViewportPageCount = 1,
+            // While a page is zoomed, horizontal drags pan the page instead of turning it.
+            userScrollEnabled = !zoomed,
+            key = { it },
+            modifier = Modifier.fillMaxSize(),
+        ) { index ->
+            ZoomablePage(
+                renderer = state.renderer,
+                index = index,
+                isCurrent = index == pagerState.currentPage,
+                onZoomChanged = { if (index == pagerState.currentPage) zoomed = it },
+                onTap = { chromeVisible = !chromeVisible },
+            )
+        }
+        ReaderChrome(
+            visible = chromeVisible,
+            title = state.title,
+            onBack = onBack,
+            positionLabel = stringResource(R.string.reader_page_of, pagerState.currentPage + 1, state.renderer.pageCount),
+            progress = (pagerState.currentPage + 1f) / state.renderer.pageCount,
+        )
+    }
+}
+
+@Composable
+private fun ZoomablePage(
+    renderer: PdfPageRenderer,
+    index: Int,
+    isCurrent: Boolean,
+    onZoomChanged: (Boolean) -> Unit,
+    onTap: () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
+        val heightPx = with(LocalDensity.current) { maxHeight.roundToPx() }
+        var scale by remember { mutableFloatStateOf(1f) }
+        var offset by remember { mutableStateOf(Offset.Zero) }
+        val isZoomed = scale > 1.01f
+
+        // Leaving a page resets its zoom.
+        LaunchedEffect(isCurrent) {
+            if (!isCurrent) {
+                scale = 1f
+                offset = Offset.Zero
+            }
+        }
+        LaunchedEffect(isZoomed) { onZoomChanged(isZoomed) }
+
+        val base by produceState<Bitmap?>(null, renderer, index, widthPx) { value = renderer.render(index, widthPx) }
+        // A sharper, uncached rendering while zoomed in.
+        val sharp by produceState<Bitmap?>(null, renderer, index, widthPx, isZoomed) {
+            value = if (isZoomed) renderer.render(index, widthPx * 2, cached = false) else null
+        }
+
+        val transformState = rememberTransformableState { centroid, zoomChange, panChange, _ ->
+            val newScale = (scale * zoomChange).coerceIn(1f, MAX_ZOOM)
+            val appliedZoom = newScale / scale
+            // Zoom around the fingers: keep the content under the centroid in place (origin = centre).
+            val fromCenter = centroid - Offset(widthPx / 2f, heightPx / 2f)
+            val moved = offset * appliedZoom + fromCenter * (1f - appliedZoom) + panChange
+            val maxX = (newScale - 1f) * widthPx / 2f
+            val maxY = (newScale - 1f) * heightPx / 2f
+            scale = newScale
+            offset = Offset(moved.x.coerceIn(-maxX, maxX), moved.y.coerceIn(-maxY, maxY))
+        }
+
+        val bitmap = sharp ?: base
+        if (bitmap == null) {
+            CircularProgressIndicator()
+        } else {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = stringResource(R.string.reader_page_of, index + 1, renderer.pageCount),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = { onTap() },
+                            onDoubleTap = {
+                                if (scale > 1.01f) {
+                                    scale = 1f
+                                    offset = Offset.Zero
+                                } else {
+                                    scale = DOUBLE_TAP_ZOOM
+                                }
+                            },
+                        )
+                    }
+                    // Pinch always zooms; panning is only claimed while zoomed so the pager can swipe.
+                    .transformable(transformState, canPan = { isZoomed })
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = offset.x
+                        translationY = offset.y
+                    },
+            )
+        }
+    }
+}
+
+private const val MAX_ZOOM = 4f
+private const val DOUBLE_TAP_ZOOM = 2.5f
