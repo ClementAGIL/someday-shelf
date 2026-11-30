@@ -3,7 +3,20 @@ package com.clementagil.somedayshelf.reader.epub
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FormatSize
@@ -46,6 +59,7 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
     val settings by viewModel.readerSettings.collectAsStateWithLifecycle()
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showContents by rememberSaveable { mutableStateOf(false) }
 
     when (val s = state) {
         EpubReaderState.Loading -> ReaderLoading()
@@ -65,6 +79,7 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
                     settings = readerSettings,
                     onLocatorChanged = viewModel::onLocatorChanged,
                     onCenterTap = { chromeVisible = !chromeVisible },
+                    jumps = viewModel.jumps,
                 )
                 ReaderChrome(
                     visible = chromeVisible,
@@ -79,11 +94,27 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
                         listOfNotNull(pos.chapter, page).joinToString(" · ").ifEmpty { null }
                     },
                     progress = position?.progress,
+                    onSeek = viewModel::seekTo,
                     actions = {
+                        if (s.tableOfContents.isNotEmpty()) {
+                            IconButton(onClick = { showContents = true }) {
+                                Icon(Icons.AutoMirrored.Outlined.List, stringResource(R.string.reader_contents))
+                            }
+                        }
                         IconButton(onClick = { showSettings = true }) {
                             Icon(Icons.Outlined.FormatSize, stringResource(R.string.reader_settings))
                         }
                     },
+                )
+            }
+            if (showContents) {
+                ContentsSheet(
+                    entries = s.tableOfContents,
+                    onSelect = { entry ->
+                        viewModel.goTo(entry)
+                        showContents = false
+                    },
+                    onDismiss = { showContents = false },
                 )
             }
             if (showSettings) {
@@ -117,6 +148,7 @@ private fun EpubNavigator(
     settings: ReaderSettings,
     onLocatorChanged: (org.readium.r2.shared.publication.Locator) -> Unit,
     onCenterTap: () -> Unit,
+    jumps: Flow<JumpRequest>,
 ) {
     val context = LocalContext.current
     val fragmentFactory = remember(state.publication) {
@@ -150,7 +182,42 @@ private fun EpubNavigator(
     LaunchedEffect(navigator) {
         navigator?.currentLocator?.collect(onLocatorChanged)
     }
+    LaunchedEffect(navigator) {
+        val nav = navigator ?: return@LaunchedEffect
+        jumps.collect { jump ->
+            when (jump) {
+                is JumpRequest.ToLocator -> nav.go(jump.locator, animated = false)
+                is JumpRequest.ToLink -> nav.go(jump.link, animated = false)
+            }
+        }
+    }
     LaunchedEffect(navigator, settings) {
         navigator?.submitPreferences(settings.toEpubPreferences())
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ContentsSheet(entries: List<TocEntry>, onSelect: (TocEntry) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Text(
+            stringResource(R.string.reader_contents),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        )
+        LazyColumn(Modifier.padding(bottom = 24.dp)) {
+            items(entries) { entry ->
+                Text(
+                    entry.title,
+                    style = if (entry.depth == 0) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelect(entry) }
+                        .padding(start = (24 + 16 * entry.depth.coerceAtMost(4)).dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
+                )
+            }
+        }
     }
 }

@@ -29,6 +29,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -69,6 +77,8 @@ fun BoxScope.ReaderChrome(
     positionLabel: String?,
     progress: Float?,
     actions: @Composable RowScope.() -> Unit = {},
+    /** When set, the progress bar becomes a slider; called with the target fraction (0..1) on release. */
+    onSeek: ((Float) -> Unit)? = null,
 ) {
     AnimatedVisibility(
         visible = visible,
@@ -99,7 +109,9 @@ fun BoxScope.ReaderChrome(
                     .navigationBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 12.dp),
             ) {
-                if (progress != null) {
+                if (progress != null && onSeek != null) {
+                    SeekBar(progress, onSeek)
+                } else if (progress != null) {
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth(),
@@ -118,6 +130,27 @@ fun BoxScope.ReaderChrome(
             }
         }
     }
+}
+
+/** Follows [progress] until dragged; seeks once when the finger is lifted. */
+@Composable
+private fun SeekBar(progress: Float, onSeek: (Float) -> Unit) {
+    var dragging by remember { mutableStateOf(false) }
+    val state = remember { SliderState(progress.coerceIn(0f, 1f)) }
+    if (!dragging) state.value = progress.coerceIn(0f, 1f)
+    val label = stringResource(R.string.reader_seek)
+    Slider(
+        state = state,
+        onValueChange = {
+            dragging = true
+            state.value = it
+        },
+        onValueChangeFinished = {
+            onSeek(state.value)
+            dragging = false
+        },
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+    )
 }
 
 @Composable

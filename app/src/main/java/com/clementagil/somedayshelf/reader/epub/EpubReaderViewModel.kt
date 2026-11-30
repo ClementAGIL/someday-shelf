@@ -18,7 +18,9 @@ import com.clementagil.somedayshelf.ui.navigation.ReaderRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
+import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.services.positions
@@ -37,11 +40,32 @@ import org.readium.r2.shared.util.toAbsoluteUrl
 import org.readium.r2.streamer.PublicationOpener
 import timber.log.Timber
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 sealed interface EpubReaderState {
     data object Loading : EpubReaderState
-    data class Ready(val title: String, val publication: Publication, val initialLocator: Locator?) : EpubReaderState
+    data class Ready(
+        val title: String,
+        val publication: Publication,
+        val initialLocator: Locator?,
+        val tableOfContents: List<TocEntry>,
+    ) : EpubReaderState
     data class Failed(@param:StringRes val message: Int) : EpubReaderState
+}
+
+/** One line of the table of contents; [depth] 0 for top-level chapters. */
+data class TocEntry(val title: String, val depth: Int, val link: Link)
+
+/** Requests for the navigator, which lives in the composition. */
+sealed interface JumpRequest {
+    data class ToLocator(val locator: Locator) : JumpRequest
+    data class ToLink(val link: Link) : JumpRequest
+}
+
+/** Flattens Readium's nested table of contents, keeping titled entries only. */
+private fun flattenToc(links: List<Link>, depth: Int = 0): List<TocEntry> = links.flatMap { link ->
+    val self = link.title?.trim()?.takeIf { it.isNotEmpty() }?.let { listOf(TocEntry(it, depth, link)) }.orEmpty()
+    self + flattenToc(link.children, depth + 1)
 }
 
 /** Position shown in the reader chrome; [page]/[pageCount] are Readium positions (font-size independent). */
@@ -77,7 +101,12 @@ class EpubReaderViewModel @Inject constructor(
 
     /** Latest locator with the monotonic time it was observed (orders concurrent saves). */
     private val latest = MutableStateFlow<Pair<Locator, Long>?>(null)
-    private var totalPositions: Int? = null
+    /** Readium positions (font-independent pages): seek targets and page count. */
+    @Volatile private var positions: List<Locator> = emptyList()
+    private val totalPositions: Int? get() = positions.size.takeIf { it > 0 }
+
+    private val _jumps = Channel<JumpRequest>(Channel.BUFFERED)
+    val jumps = _jumps.receiveAsFlow()
     private var publication: Publication? = null
 
     init {
@@ -112,9 +141,10 @@ class EpubReaderViewModel @Inject constructor(
             title = book.title,
             publication = opened,
             initialLocator = book.progressLocator?.let(::parseLocator),
+            tableOfContents = flattenToc(opened.tableOfContents),
         )
         // Total positions ("pages" independent of font size) are computed once, off the critical path.
-        totalPositions = opened.positions().size.takeIf { it > 0 }
+        positions = opened.positions()
         _position.value = _position.value?.copy(pageCount = totalPositions)
     }
 
@@ -128,6 +158,17 @@ class EpubReaderViewModel @Inject constructor(
             pageCount = totalPositions,
             progress = (locator.locations.totalProgression ?: 0.0).toFloat(),
         )
+    }
+
+    /** Jumps to [fraction] (0..1) of the book, on a Readium position. */
+    fun seekTo(fraction: Float) {
+        val all = positions
+        if (all.isEmpty()) return
+        _jumps.trySend(JumpRequest.ToLocator(all[(fraction.coerceIn(0f, 1f) * all.lastIndex).roundToInt()]))
+    }
+
+    fun goTo(entry: TocEntry) {
+        _jumps.trySend(JumpRequest.ToLink(entry.link))
     }
 
     /** The locator to restore after a configuration change, falling back to the stored one. */

@@ -222,7 +222,7 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 
 ### Improvements round (after v1)
 - [x] 22. `feat(library)`: "Continue" card at the top of the library (most recent in-progress book/audiobook, one tap to resume)
-- [ ] 23. `feat(reader)`: in-book navigation: EPUB table of contents + draggable progress bar in every reader
+- [x] 23. `feat(reader)`: in-book navigation: EPUB table of contents + draggable progress bar in every reader
 - [ ] 24. `feat(goals)`: weekly reading goal (settings + progress on the Stats week view)
 - Proposed, not scheduled: EPUB bookmarks & highlights, home-screen widget (streak + resume).
 

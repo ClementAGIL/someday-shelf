@@ -165,6 +165,14 @@ private fun TxtReader(
             onBack = onBack,
             positionLabel = null,
             progress = pageEnd.toFloat() / paginator.length,
+            onSeek = { fraction ->
+                // Land on a word boundary: pages must start where a line can start.
+                val target = (fraction * paginator.length).toInt().coerceIn(0, (paginator.length - 1).coerceAtLeast(0))
+                val start = state.text.lastIndexOfAny(charArrayOf(' ', '\n'), target).let { if (it < 0) 0 else it + 1 }
+                    .coerceAtMost((paginator.length - 1).coerceAtLeast(0))
+                forward = start >= pageStart
+                pageStart = start
+            },
             actions = {
                 IconButton(onClick = { showSettings = true }) {
                     Icon(Icons.Outlined.FormatSize, stringResource(R.string.reader_settings))

@@ -23,6 +23,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -67,6 +70,7 @@ private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPag
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
     var zoomed by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(initialPage = state.initialPage) { state.source.pageCount }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect(onPageChanged)
@@ -96,6 +100,9 @@ private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPag
             onBack = onBack,
             positionLabel = stringResource(R.string.reader_page_of, pagerState.currentPage + 1, state.source.pageCount),
             progress = (pagerState.currentPage + 1f) / state.source.pageCount,
+            onSeek = { fraction ->
+                scope.launch { pagerState.scrollToPage((fraction * (state.source.pageCount - 1)).roundToInt()) }
+            },
         )
     }
 }
