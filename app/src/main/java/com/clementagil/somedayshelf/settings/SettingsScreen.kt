@@ -18,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -124,6 +125,14 @@ fun SettingsDestination(
                     )
                 }
             }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
+            SectionTitle(R.string.settings_audiobooks)
+            ListItem(
+                supportingContent = { Text(stringResource(R.string.settings_smart_rewind_description)) },
+                trailingContent = { Switch(checked = settings?.smartRewind == true, onCheckedChange = null) },
+                modifier = Modifier.clickable(enabled = settings != null) { viewModel.setSmartRewind(settings?.smartRewind != true) },
+            ) { Text(stringResource(R.string.settings_smart_rewind)) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
             SectionTitle(R.string.settings_library)

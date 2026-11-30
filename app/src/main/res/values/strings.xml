@@ -106,6 +106,9 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_system">System default</string>
     <string name="settings_language">Language</string>
+    <string name="settings_audiobooks">Audiobooks</string>
+    <string name="settings_smart_rewind">Smart rewind</string>
+    <string name="settings_smart_rewind_description">When you resume after a pause, go back 10 to 30 seconds (the longer the break, the more) so you don’t lose the thread.</string>
     <string name="settings_language_system">Phone language</string>
     <string name="settings_weekly_goal">Weekly goal</string>
     <string name="settings_weekly_goal_description">How much time you\'d like to spend with books each week (reading + listening).</string>

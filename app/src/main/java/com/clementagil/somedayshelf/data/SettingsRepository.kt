@@ -64,6 +64,8 @@ class SettingsRepository @Inject constructor(
         if (minutes == null || minutes <= 0) prefs.remove(Keys.WEEKLY_GOAL) else prefs[Keys.WEEKLY_GOAL] = minutes
     }
 
+    suspend fun setSmartRewind(enabled: Boolean) = dataStore.edit { it[Keys.SMART_REWIND] = enabled }
+
     suspend fun setLibraryViewMode(mode: LibraryViewMode) = dataStore.edit { it[Keys.LIBRARY_VIEW] = mode.name }
 
     suspend fun setLibrarySort(sort: LibrarySort) = dataStore.edit { it[Keys.LIBRARY_SORT] = sort.name }
@@ -123,6 +125,7 @@ class SettingsRepository @Inject constructor(
                 ?.toSet() ?: defaults.reminderDays,
             reminderSmartSuppression = this[Keys.REMINDER_SMART_SUPPRESSION] ?: defaults.reminderSmartSuppression,
             weeklyGoalMinutes = this[Keys.WEEKLY_GOAL],
+            smartRewind = this[Keys.SMART_REWIND] ?: defaults.smartRewind,
             libraryViewMode = enumOrDefault(this[Keys.LIBRARY_VIEW], defaults.libraryViewMode),
             librarySort = enumOrDefault(this[Keys.LIBRARY_SORT], defaults.librarySort),
         )
@@ -138,6 +141,7 @@ class SettingsRepository @Inject constructor(
         val REMINDER_DAYS = stringSetPreferencesKey("reminder_days")
         val REMINDER_SMART_SUPPRESSION = booleanPreferencesKey("reminder_smart_suppression")
         val WEEKLY_GOAL = intPreferencesKey("weekly_goal_minutes")
+        val SMART_REWIND = booleanPreferencesKey("smart_rewind")
         val LIBRARY_VIEW = stringPreferencesKey("library_view_mode")
         val LIBRARY_SORT = stringPreferencesKey("library_sort")
         val METADATA_VERSION = intPreferencesKey("metadata_version")

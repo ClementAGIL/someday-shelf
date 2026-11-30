@@ -21,6 +21,8 @@ data class AppSettings(
     /** Skip the reminder on days the user already read or listened. */
     val reminderSmartSuppression: Boolean = true,
     val weeklyGoalMinutes: Int? = null,
+    /** Audiobooks: replay a few seconds when resuming after a pause (see SmartRewind). */
+    val smartRewind: Boolean = false,
     val libraryViewMode: LibraryViewMode = LibraryViewMode.GRID,
     val librarySort: LibrarySort = LibrarySort.LAST_OPENED,
 ) {

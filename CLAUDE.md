@@ -68,6 +68,10 @@ Every feature in the plan (§4) goes through these steps, in order:
   `com.clementagil.somedayshelf` has window focus (`dumpsys window | grep mCurrentFocus`) and aborts otherwise. Never send raw
   `adb shell input` coordinates "as a fallback": a mis-sequenced Back once landed a tap on the home screen and opened the Clock app.
   System UI that the app opens itself (folder picker, permission dialogs) is the only allowed exception.
+- **Never write the app database through `adb shell ... < file`**: the stdin copy came out truncated, Room saw a corrupt
+  file and recreated an empty database (the library was restored from a pulled backup). Prefer real app usage to
+  synthetic rows; if a database file must be replaced, stop the app, `adb push` to `/data/local/tmp`, then `run-as ... cp`,
+  and always keep the pulled `.db` + `-wal` pair as a backup first.
 - Test content for device checks (public-domain EPUB/PDF/LibriVox MP3) is pushed to
   `/sdcard/Download/SomedayShelfTest/` on the device, and never committed.
 
@@ -239,7 +243,7 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 - [x] 27. `feat(reader)`: in-reader brightness slider (window-only, "system" by default)
 - [x] 28. `feat(library)`: search the library by title/author
 - [x] 29. `feat(library)`: time-left estimate on cards (exact for audiobooks, own pace for ebooks)
-- [ ] 30. `feat(player)`: smart rewind on resume after a pause (opt-in setting)
+- [x] 30. `feat(player)`: smart rewind on resume after a pause (opt-in setting)
 - [ ] 31. `feat(gamification)`: celebration animations (badge unlock, finished book closing onto the shelf)
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.

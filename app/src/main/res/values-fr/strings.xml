@@ -104,6 +104,9 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_theme_system">Selon le système</string>
     <string name="settings_language">Langue</string>
+    <string name="settings_audiobooks">Livres audio</string>
+    <string name="settings_smart_rewind">Retour en arrière intelligent</string>
+    <string name="settings_smart_rewind_description">À la reprise après une pause, revenir de 10 à 30 secondes en arrière (plus la pause est longue, plus le retour l’est) pour ne pas perdre le fil.</string>
     <string name="settings_language_system">Langue du téléphone</string>
     <string name="settings_weekly_goal">Objectif hebdomadaire</string>
     <string name="settings_weekly_goal_description">Le temps que vous aimeriez passer avec vos livres chaque semaine (lecture + écoute).</string>

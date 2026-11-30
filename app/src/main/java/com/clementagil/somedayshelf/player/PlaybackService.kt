@@ -5,6 +5,7 @@ import android.content.Intent
 import android.database.sqlite.SQLiteException
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.annotation.OptIn
 import androidx.media3.common.PlaybackParameters
@@ -17,6 +18,7 @@ import androidx.media3.session.MediaSessionService
 import com.clementagil.somedayshelf.MainActivity
 import com.clementagil.somedayshelf.core.di.ApplicationScope
 import com.clementagil.somedayshelf.data.AudiobookRepository
+import com.clementagil.somedayshelf.data.SettingsRepository
 import com.clementagil.somedayshelf.sessions.ReadingSessionTracker
 import com.clementagil.somedayshelf.sessions.ReadingSessionTrackerFactory
 import com.clementagil.somedayshelf.sessions.SessionTarget
@@ -29,6 +31,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -48,6 +51,7 @@ class PlaybackService : MediaSessionService() {
     @Inject @ApplicationScope lateinit var appScope: CoroutineScope
     @Inject lateinit var sessionTrackerFactory: ReadingSessionTrackerFactory
     @Inject lateinit var sleepTimer: SleepTimer
+    @Inject lateinit var settingsRepository: SettingsRepository
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
@@ -56,6 +60,12 @@ class PlaybackService : MediaSessionService() {
     /** Listening-session tracker of the audiobook currently loaded (one per book). */
     private var tracker: ReadingSessionTracker? = null
     private var trackedAudiobookId: Long? = null
+
+    /** Mirrors the smart-rewind setting (read on the main thread when play is pressed). */
+    private var smartRewindEnabled = false
+
+    /** Wall-clock time of the last user pause (not a buffering stall); null while playing. */
+    private var pausedAtMs: Long? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -78,7 +88,11 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, player)
+        serviceScope.launch {
+            settingsRepository.settings.map { it.smartRewind }.collectLatest { smartRewindEnabled = it }
+        }
+
+        session = MediaSession.Builder(this, SmartRewindPlayer(player))
             .setCallback(SessionCallback())
             .setSessionActivity(openApp)
             .build()
@@ -133,6 +147,33 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    /**
+     * Every play command (app, notification, headset, Bluetooth) goes through the session, hence
+     * through this wrapper: it replays a few seconds after a long enough pause. Seeking stays inside the
+     * current item, so an M4B chapter clip never rewinds into the previous chapter.
+     * ForwardingPlayer is the documented way to intercept session commands but is annotated unstable.
+     */
+    @OptIn(UnstableApi::class)
+    private inner class SmartRewindPlayer(player: Player) : ForwardingPlayer(player) {
+        override fun play() {
+            rewindIfPaused()
+            super.play()
+        }
+
+        override fun setPlayWhenReady(playWhenReady: Boolean) {
+            if (playWhenReady) rewindIfPaused()
+            super.setPlayWhenReady(playWhenReady)
+        }
+
+        private fun rewindIfPaused() {
+            val pausedAt = pausedAtMs ?: return
+            pausedAtMs = null
+            if (!smartRewindEnabled || isPlaying || currentMediaItem == null) return
+            val rewind = SmartRewind.rewindMs(System.currentTimeMillis() - pausedAt)
+            if (rewind > 0) seekTo((currentPosition - rewind).coerceAtLeast(0))
+        }
+    }
+
     private fun trackerFor(audiobookId: Long): ReadingSessionTracker {
         if (trackedAudiobookId != audiobookId) {
             tracker?.release()
@@ -160,6 +201,8 @@ class PlaybackService : MediaSessionService() {
             } else {
                 tracker?.stop()
                 saveProgress(player)
+                // A buffering stall or a transient focus loss keeps playWhenReady: that's not a pause.
+                if (!player.playWhenReady) pausedAtMs = System.currentTimeMillis()
             }
         }
 
@@ -220,6 +263,8 @@ class PlaybackService : MediaSessionService() {
             val playlist = playlistBuilder.build(audiobookId)
                 ?: throw UnsupportedOperationException("Audiobook unavailable")
             mediaSession.player.setPlaybackSpeed(playlist.speed)
+            // A freshly loaded book resumes from a pause that started when its position was last saved.
+            pausedAtMs = repository.progress(audiobookId)?.updatedAt
             return MediaItemsWithStartPosition(playlist.items, playlist.startIndex, playlist.startPositionMs)
         }
     }

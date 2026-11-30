@@ -56,6 +56,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setWeeklyGoalMinutes(minutes) }
     }
 
+    fun setSmartRewind(enabled: Boolean) {
+        viewModelScope.launch { repository.setSmartRewind(enabled) }
+    }
+
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { repository.setThemeMode(mode) }
     }
