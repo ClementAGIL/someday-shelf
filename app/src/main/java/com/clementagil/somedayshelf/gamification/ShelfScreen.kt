@@ -65,7 +65,7 @@ class ShelfViewModel @Inject constructor(
                 title = book.title,
                 author = book.author,
                 finishedAt = book.finishedAt ?: book.lastOpenedAt ?: book.dateAdded,
-                thickness = book.totalPages?.let { ((it - 50) / 850f) } ?: UNKNOWN_THICKNESS,
+                thickness = spineThickness(book.totalPages),
             )
         }
         val audioSpines = audiobooks.filter { it.status == ReadingStatus.FINISHED }.map { audiobook ->
@@ -74,7 +74,8 @@ class ShelfViewModel @Inject constructor(
                 title = audiobook.title,
                 author = audiobook.author,
                 finishedAt = audiobook.finishedAt ?: audiobook.lastPlayedAt ?: audiobook.dateAdded,
-                thickness = if (audiobook.totalDurationMs > 0) audiobook.totalDurationMs / MAX_AUDIO_MS else UNKNOWN_THICKNESS,
+                thickness = spineThicknessForAudio(audiobook.totalDurationMs),
+                isAudio = true,
             )
         }
         (ebookSpines + audioSpines).sortedBy { it.finishedAt }
@@ -190,8 +191,6 @@ private fun BadgeTile(badge: Badge, isUnlocked: Boolean, modifier: Modifier) {
 }
 
 private const val BADGES_PER_ROW = 3
-private const val UNKNOWN_THICKNESS = 0.3f
-private const val MAX_AUDIO_MS = 20f * 3_600_000f
 
 @Composable
 private fun Stat(value: String, label: String) {

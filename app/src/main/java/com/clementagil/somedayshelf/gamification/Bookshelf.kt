@@ -19,6 +19,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.ui.components.bindingColorFor
 import java.time.Instant
+import kotlin.math.ln
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -48,14 +51,34 @@ data class Spine(
     val title: String,
     val author: String?,
     val finishedAt: Long,
-    /** 0..1, how thick the book is (pages or listening hours). */
+    /** 0..1, how thick the book is (pages or listening hours, see [spineThickness]). */
     val thickness: Float,
+    val isAudio: Boolean = false,
 )
+
+/**
+ * Thickness on a log scale, so a 40-page novella and a 1,200-page epic (or a 30-minute and a 30-hour
+ * audiobook) both look like what they are, while ordinary books still differ visibly. Null = unknown.
+ */
+fun spineThickness(pages: Int?): Float =
+    pages?.takeIf { it > 0 }?.let { logScale(it.toFloat(), THIN_PAGES, THICK_PAGES) } ?: UNKNOWN_THICKNESS
+
+fun spineThicknessForAudio(durationMs: Long): Float =
+    durationMs.takeIf { it > 0 }?.let { logScale(it / 60_000f, THIN_MINUTES, THICK_MINUTES) } ?: UNKNOWN_THICKNESS
+
+private fun logScale(value: Float, thin: Float, thick: Float): Float =
+    (ln(value / thin) / ln(thick / thin)).coerceIn(0f, 1f)
+
+private const val THIN_PAGES = 40f
+private const val THICK_PAGES = 1_200f
+private const val THIN_MINUTES = 30f
+private const val THICK_MINUTES = 30f * 60f
+private const val UNKNOWN_THICKNESS = 0.35f
 
 private val SHELF_HEIGHT = 120.dp
 private val PLANK_HEIGHT = 10.dp
-private val MIN_SPINE = 22.dp
-private val MAX_SPINE = 44.dp
+private val MIN_SPINE = 16.dp
+private val MAX_SPINE = 54.dp
 private val SPINE_GAP = 2.dp
 private val SPINE_TEXT = Color(0xFFF3E3C7)
 private val PLANK = Color(0xFF8A5A1F)
@@ -85,14 +108,16 @@ fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
             val titles = remember(placed) {
                 val minWidth = with(density) { 18.dp.toPx() }
                 val inset = with(density) { 28.dp.toPx() }
+                val badgeSpace = with(density) { AUDIO_BADGE_SPACE.toPx() }
                 placed.associate { (spine, rect) ->
+                    val reserved = inset + if (spine.isAudio) badgeSpace else 0f
                     spine.key to rect.takeIf { it.width >= minWidth }?.let {
                         measurer.measure(
                             spine.title,
                             style = TextStyle(color = SPINE_TEXT, fontSize = 10.sp, fontFamily = FontFamily.Serif),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            constraints = Constraints(maxWidth = (it.height - inset).toInt().coerceAtLeast(1)),
+                            constraints = Constraints(maxWidth = (it.height - reserved).toInt().coerceAtLeast(1)),
                         )
                     }
                 }
@@ -121,12 +146,19 @@ fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
                     drawRect(SPINE_TEXT.copy(alpha = 0.6f), Offset(rect.left, rect.top + 8.dp.toPx()), Size(rect.width, band))
                     drawRect(SPINE_TEXT.copy(alpha = 0.6f), Offset(rect.left, rect.bottom - 10.dp.toPx()), Size(rect.width, band))
                     if (spine == selected) drawRect(Color.White.copy(alpha = 0.25f), rect.topLeft, rect.size)
+                    // Audiobooks carry a small "play" medallion near the top; their title sits below it.
+                    val textCenter = if (spine.isAudio) {
+                        drawAudioBadge(rect, color)
+                        rect.center + Offset(0f, AUDIO_BADGE_SPACE.toPx() / 2)
+                    } else {
+                        rect.center
+                    }
                     titles[spine.key]?.let { text ->
                         // Titles run bottom-to-top along the spine.
-                        rotate(-90f, pivot = rect.center) {
+                        rotate(-90f, pivot = textCenter) {
                             drawText(
                                 text,
-                                topLeft = Offset(rect.center.x - text.size.width / 2f, rect.center.y - text.size.height / 2f),
+                                topLeft = Offset(textCenter.x - text.size.width / 2f, textCenter.y - text.size.height / 2f),
                             )
                         }
                     }
@@ -152,6 +184,22 @@ fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
     }
 }
 
+private val AUDIO_BADGE_SPACE = 16.dp
+
+private fun DrawScope.drawAudioBadge(rect: Rect, spineColor: Color) {
+    val radius = minOf(rect.width * 0.34f, 6.dp.toPx())
+    val center = Offset(rect.center.x, rect.top + 12.dp.toPx() + radius)
+    drawCircle(SPINE_TEXT, radius, center)
+    val r = radius * 0.5f
+    val triangle = Path().apply {
+        moveTo(center.x - r * 0.6f, center.y - r)
+        lineTo(center.x + r, center.y)
+        lineTo(center.x - r * 0.6f, center.y + r)
+        close()
+    }
+    drawPath(triangle, spineColor)
+}
+
 /** Packs spines left to right, wrapping rows; returns each placement with its row index. */
 private fun layoutSpines(
     spines: List<Spine>,
@@ -170,8 +218,8 @@ private fun layoutSpines(
             row++
             x = margin
         }
-        // Deterministic height between 78 % and 100 % of the shelf.
-        val heightFactor = 0.78f + (Math.floorMod(spine.title.hashCode() / 7, 23)) / 100f
+        // Deterministic height between 62 % and 100 % of the shelf, like a real mix of formats.
+        val heightFactor = 0.62f + Math.floorMod(spine.title.hashCode() / 7, 39) / 100f
         val height = usable * heightFactor.coerceAtMost(1f)
         val bottom = shelf * (row + 1) - PLANK_HEIGHT.toPx()
         val placed = PlacedSpine(spine, Rect(x, bottom - height, x + width, bottom))
