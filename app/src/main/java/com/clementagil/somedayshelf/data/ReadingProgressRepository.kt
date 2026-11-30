@@ -40,8 +40,11 @@ class ReadingProgressRepository @Inject constructor(
             lastSavedAt[bookId] = observedAtNanos
             val now = System.currentTimeMillis()
             val clamped = percent.coerceIn(0f, 1f)
+            val previous = bookDao.getById(bookId)?.progressPercent ?: 0f
             bookDao.updateProgress(bookId, locator, clamped, totalPages, now)
-            if (clamped >= FINISHED_THRESHOLD) bookDao.finishIfReading(bookId, now)
+            // Only *reaching* the end finishes a book. A book moved back to Reading now while its
+            // position is still at the end must not jump straight back to Finished when it is opened.
+            if (previous < FINISHED_THRESHOLD && clamped >= FINISHED_THRESHOLD) bookDao.finishIfReading(bookId, now)
         }
     }
 

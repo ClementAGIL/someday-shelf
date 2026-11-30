@@ -67,12 +67,18 @@ class AudiobookPlaylistBuilder @Inject constructor(
 
         // A rescan may have shrunk the track list: clamp, and restart the track if the index moved.
         val savedIndex = progress?.currentTrackIndex ?: 0
-        val startIndex = savedIndex.coerceIn(0, tracks.lastIndex)
+        var startIndex = savedIndex.coerceIn(0, tracks.lastIndex)
         val trackDuration = tracks[startIndex].durationMs
-        val startPosition = if (startIndex != savedIndex) {
+        var startPosition = if (startIndex != savedIndex) {
             0L
         } else {
             (progress?.positionMs ?: 0L).coerceIn(0L, (trackDuration - 1).coerceAtLeast(0L))
+        }
+        // Saved at the very end (a finished book): start over. Resuming there would end playback at
+        // once, and the book would be marked finished again without being listened to.
+        if (startIndex == tracks.lastIndex && trackDuration > END_TOLERANCE_MS && startPosition >= trackDuration - END_TOLERANCE_MS) {
+            startIndex = 0
+            startPosition = 0L
         }
         return AudiobookPlaylist(
             items = items,
@@ -85,5 +91,6 @@ class AudiobookPlaylistBuilder @Inject constructor(
     companion object {
         const val MIN_SPEED = 0.75f
         const val MAX_SPEED = 3f
+        private const val END_TOLERANCE_MS = 3_000L
     }
 }
