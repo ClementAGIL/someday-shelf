@@ -168,6 +168,7 @@ private fun TimeSlide(content: RecapContent, visible: Boolean) {
     Spacer(Modifier.height(16.dp))
     Big(durationText(animatedCount(recap.totalMs, visible)))
     Body(stringResource(R.string.recap_split, durationText(recap.readingMs), durationText(recap.listeningMs)))
+    content.goalPercent?.let { Body(stringResource(R.string.recap_goal, it)) }
     Body(content.comparison)
     Body(stringResource(R.string.recap_fun_baseline), alpha = 0.7f)
 }

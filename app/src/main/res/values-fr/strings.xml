@@ -95,6 +95,9 @@
     <string name="settings_theme_system">Selon le système</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Langue du téléphone</string>
+    <string name="settings_weekly_goal">Objectif hebdomadaire</string>
+    <string name="settings_weekly_goal_description">Le temps que vous aimeriez passer avec vos livres chaque semaine (lecture + écoute).</string>
+    <string name="settings_weekly_goal_off">Aucun</string>
     <string name="settings_library">Bibliothèque</string>
     <string name="settings_version">Someday Shelf %1$s</string>
 
@@ -113,6 +116,7 @@
 
     <!-- Durations -->
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_less_than_minute">&lt; 1 min</string>
 
@@ -127,6 +131,10 @@
     <string name="stats_reading">Lecture</string>
     <string name="stats_listening">Écoute</string>
     <string name="stats_pages">Pages</string>
+    <string name="stats_goal_title">Objectif hebdomadaire</string>
+    <string name="stats_goal_reached">Objectif de la semaine atteint 🎉</string>
+    <string name="stats_goal_progress">%1$s sur %2$s</string>
+    <string name="recap_goal">Vous avez atteint %1$d %% de votre objectif hebdomadaire.</string>
     <string name="stats_empty">Aucune lecture ni écoute sur cette période pour l’instant.</string>
     <string name="stats_chart_description">Graphique du temps de lecture et d’écoute pour %1$s</string>
 

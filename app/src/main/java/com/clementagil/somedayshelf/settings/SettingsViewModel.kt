@@ -52,6 +52,10 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setWeeklyGoal(minutes: Int?) {
+        viewModelScope.launch { repository.setWeeklyGoalMinutes(minutes) }
+    }
+
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { repository.setThemeMode(mode) }
     }

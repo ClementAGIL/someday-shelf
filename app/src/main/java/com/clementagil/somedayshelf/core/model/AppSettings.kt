@@ -26,5 +26,8 @@ data class AppSettings(
 ) {
     companion object {
         const val DEFAULT_REMINDER_MINUTE = 20 * 60
+
+        /** Weekly goal choices in minutes (null = no goal). */
+        val WEEKLY_GOAL_PRESETS = listOf(30, 60, 120, 180, 300)
     }
 }

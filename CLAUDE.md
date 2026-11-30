@@ -183,7 +183,9 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 18. **Removing items**: only *missing* items can be removed from the library (present files would come back on the next scan,
     and an exclusion list would need a schema change). To drop a present book, remove the file or its folder. Sessions are always kept.
 19. **Placeholder tags** ("Unknown", "Various Artists", …) are treated as absent metadata.
-20. **Debug builds only** for now; no release signing or R8 configuration yet.
+20. **Weekly goal**: an optional time goal (reading + listening, presets 30 min–5 h) in DataStore. It's shown on the Stats week view
+    and used as a baseline in weekly recaps ("you reached x% of your goal"). It earns no XP, because XP stays purely time-based (decision 13).
+21. **Debug builds only** for now; no release signing or R8 configuration yet.
 
 ---
 
@@ -223,7 +225,7 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 ### Improvements round (after v1)
 - [x] 22. `feat(library)`: "Continue" card at the top of the library (most recent in-progress book/audiobook, one tap to resume)
 - [x] 23. `feat(reader)`: in-book navigation: EPUB table of contents + draggable progress bar in every reader
-- [ ] 24. `feat(goals)`: weekly reading goal (settings + progress on the Stats week view)
+- [x] 24. `feat(goals)`: weekly reading goal (settings + progress on the Stats week view)
 - Proposed, not scheduled: EPUB bookmarks & highlights, home-screen widget (streak + resume).
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.

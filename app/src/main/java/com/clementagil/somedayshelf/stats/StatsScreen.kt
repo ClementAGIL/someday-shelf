@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +21,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -105,6 +107,9 @@ fun StatsDestination(onOpenRecaps: () -> Unit, viewModel: StatsViewModel = hiltV
                 }
             }
 
+            val goal = state.weeklyGoalMinutes
+            if (state.period == StatsPeriod.WEEK && goal != null) WeeklyGoalCard(summary.totalMs, goal)
+
             val readingColor = MaterialTheme.colorScheme.primary
             val listeningColor = MaterialTheme.colorScheme.secondary
             StackedBarChart(
@@ -127,6 +132,31 @@ fun StatsDestination(onOpenRecaps: () -> Unit, viewModel: StatsViewModel = hiltV
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun WeeklyGoalCard(totalMs: Long, goalMinutes: Int) {
+    val goalMs = goalMinutes * 60_000L
+    val fraction = (totalMs.toFloat() / goalMs).coerceIn(0f, 1f)
+    val reached = totalMs >= goalMs
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                stringResource(if (reached) R.string.stats_goal_reached else R.string.stats_goal_title),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                stringResource(R.string.stats_goal_progress, durationText(totalMs), durationText(goalMs)),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(8.dp),
+                drawStopIndicator = {},
+            )
         }
     }
 }

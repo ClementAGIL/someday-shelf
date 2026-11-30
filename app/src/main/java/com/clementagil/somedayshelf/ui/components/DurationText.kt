@@ -11,6 +11,9 @@ fun durationText(ms: Long): String {
     val totalMinutes = (ms.coerceAtLeast(0) / 60_000).toInt()
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
-    return if (hours > 0) stringResource(R.string.duration_hours_minutes, hours, minutes)
-    else stringResource(R.string.duration_minutes, minutes)
+    return when {
+        hours > 0 && minutes == 0 -> stringResource(R.string.duration_hours, hours)
+        hours > 0 -> stringResource(R.string.duration_hours_minutes, hours, minutes)
+        else -> stringResource(R.string.duration_minutes, minutes)
+    }
 }

@@ -1,7 +1,9 @@
 package com.clementagil.somedayshelf.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -36,7 +39,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
 import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.core.model.AppSettings
 import com.clementagil.somedayshelf.core.model.ThemeMode
+import com.clementagil.somedayshelf.ui.components.durationText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,6 +107,24 @@ fun SettingsDestination(
                 )
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
             }
+
+            SectionTitle(R.string.settings_weekly_goal)
+            Text(
+                stringResource(R.string.settings_weekly_goal_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (listOf<Int?>(null) + AppSettings.WEEKLY_GOAL_PRESETS).forEach { minutes ->
+                    FilterChip(
+                        selected = settings?.weeklyGoalMinutes == minutes,
+                        onClick = { viewModel.setWeeklyGoal(minutes) },
+                        label = { Text(if (minutes == null) stringResource(R.string.settings_weekly_goal_off) else durationText(minutes * 60_000L)) },
+                    )
+                }
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
             SectionTitle(R.string.settings_library)
             ListItem(

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.clementagil.somedayshelf.data.SettingsRepository
 import com.clementagil.somedayshelf.phrases.PhrasePool
 import com.clementagil.somedayshelf.phrases.RecapPhraseSelector
 import com.clementagil.somedayshelf.ui.navigation.RecapRoute
@@ -11,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
@@ -24,6 +26,8 @@ data class RecapContent(
     val streak: String,
     val comeback: String?,
     val closing: String,
+    /** Weekly recaps only, when a goal is set: share of the goal reached (may exceed 100). */
+    val goalPercent: Int? = null,
 )
 
 @HiltViewModel
@@ -31,6 +35,7 @@ class RecapViewModel @Inject constructor(
     savedState: SavedStateHandle,
     repository: RecapRepository,
     phrases: RecapPhraseSelector,
+    settings: SettingsRepository,
 ) : ViewModel() {
     private val route = savedState.toRoute<RecapRoute>()
     private val _content = MutableStateFlow<RecapContent?>(null)
@@ -55,6 +60,9 @@ class RecapViewModel @Inject constructor(
                 },
                 comeback = if (recap.isComeback) phrases.pick(PhrasePool.RECAP_COMEBACK) else null,
                 closing = phrases.pick(PhrasePool.RECAP_CLOSING),
+                goalPercent = settings.settings.first().weeklyGoalMinutes
+                    ?.takeIf { period.type == RecapType.WEEK && it > 0 }
+                    ?.let { goal -> (recap.totalMs * 100 / (goal * 60_000L)).toInt() },
             )
         }
     }
