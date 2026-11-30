@@ -216,7 +216,7 @@ ui/        theme, shared components, navigation host
       auto-show on a new period, recap history
 - [x] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
 - [x] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)
-- [ ] 20. `feat(gamification)`: visual bookshelf of finished-book spines
+- [x] 20. `feat(gamification)`: visual bookshelf of finished-book spines
 - [ ] 21. `chore`: final polish pass (accessibility labels, edge-case sweep, README feature status)
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.

@@ -186,6 +186,13 @@
     <string name="badge_listen_100h">All ears</string>
     <string name="badge_listen_100h_desc">Listen for 100 hours</string>
 
+    <!-- Bookshelf -->
+    <string name="bookshelf_title">Finished shelf · %1$d</string>
+    <string name="bookshelf_empty">Finish a book and its spine will appear here.</string>
+    <string name="bookshelf_hint">Tap a spine to see the book.</string>
+    <string name="bookshelf_selected">%1$s · %2$s · finished %3$s</string>
+    <string name="bookshelf_selected_no_author">%1$s · finished %2$s</string>
+
     <!-- Library -->
     <string name="library_empty">Your shelf is empty. Add a folder that contains your ebooks and audiobooks.</string>
 

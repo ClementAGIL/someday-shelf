@@ -184,6 +184,13 @@
     <string name="badge_listen_100h">Tout ouïe</string>
     <string name="badge_listen_100h_desc">Écouter pendant 100 heures</string>
 
+    <!-- Bookshelf -->
+    <string name="bookshelf_title">Étagère des livres terminés · %1$d</string>
+    <string name="bookshelf_empty">Terminez un livre et sa tranche apparaîtra ici.</string>
+    <string name="bookshelf_hint">Touchez une tranche pour voir le livre.</string>
+    <string name="bookshelf_selected">%1$s · %2$s · terminé le %3$s</string>
+    <string name="bookshelf_selected_no_author">%1$s · terminé le %2$s</string>
+
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>
 

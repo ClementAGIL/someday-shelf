@@ -42,14 +42,44 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.database.entity.UserProgressEntity
+import com.clementagil.somedayshelf.core.model.ReadingStatus
+import com.clementagil.somedayshelf.data.LibraryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
-class ShelfViewModel @Inject constructor(gamification: GamificationRepository) : ViewModel() {
+class ShelfViewModel @Inject constructor(
+    gamification: GamificationRepository,
+    library: LibraryRepository,
+) : ViewModel() {
+
+    /** Finished books and audiobooks in finishing order, sized by pages or listening hours. */
+    val spines: StateFlow<List<Spine>> = combine(library.books, library.audiobooks) { books, audiobooks ->
+        val ebookSpines = books.filter { it.status == ReadingStatus.FINISHED }.map { book ->
+            Spine(
+                key = "book-${book.id}",
+                title = book.title,
+                author = book.author,
+                finishedAt = book.finishedAt ?: book.lastOpenedAt ?: book.dateAdded,
+                thickness = book.totalPages?.let { ((it - 50) / 850f) } ?: UNKNOWN_THICKNESS,
+            )
+        }
+        val audioSpines = audiobooks.filter { it.status == ReadingStatus.FINISHED }.map { audiobook ->
+            Spine(
+                key = "audio-${audiobook.id}",
+                title = audiobook.title,
+                author = audiobook.author,
+                finishedAt = audiobook.finishedAt ?: audiobook.lastPlayedAt ?: audiobook.dateAdded,
+                thickness = if (audiobook.totalDurationMs > 0) audiobook.totalDurationMs / MAX_AUDIO_MS else UNKNOWN_THICKNESS,
+            )
+        }
+        (ebookSpines + audioSpines).sortedBy { it.finishedAt }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     val progress: StateFlow<UserProgressEntity?> =
         gamification.progress.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -62,12 +92,15 @@ class ShelfViewModel @Inject constructor(gamification: GamificationRepository) :
 fun ShelfDestination(viewModel: ShelfViewModel = hiltViewModel()) {
     val progress by viewModel.progress.collectAsStateWithLifecycle()
     val unlocked by viewModel.unlockedBadges.collectAsStateWithLifecycle()
+    val spines by viewModel.spines.collectAsStateWithLifecycle()
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_shelf)) }) }) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             progress?.let { ProfileHeader(it) }
+            Text(stringResource(R.string.bookshelf_title, spines.size), style = MaterialTheme.typography.titleLarge)
+            Bookshelf(spines)
             BadgeGrid(unlocked)
         }
     }
@@ -157,6 +190,8 @@ private fun BadgeTile(badge: Badge, isUnlocked: Boolean, modifier: Modifier) {
 }
 
 private const val BADGES_PER_ROW = 3
+private const val UNKNOWN_THICKNESS = 0.3f
+private const val MAX_AUDIO_MS = 20f * 3_600_000f
 
 @Composable
 private fun Stat(value: String, label: String) {

@@ -31,4 +31,9 @@
         <item quantity="many">%d badges débloqués !</item>
         <item quantity="other">%d badges débloqués !</item>
     </plurals>
+    <plurals name="bookshelf_description">
+        <item quantity="one">Étagère avec %d livre terminé</item>
+        <item quantity="many">Étagère avec %d livres terminés</item>
+        <item quantity="other">Étagère avec %d livres terminés</item>
+    </plurals>
 </resources>
