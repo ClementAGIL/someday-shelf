@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.BrightnessLow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -22,10 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -69,6 +76,9 @@ fun ReaderSettingsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (reflowable) TypographySections(settings, onChange)
+            Section(R.string.reader_settings_brightness) {
+                BrightnessRow(settings.brightness) { onChange(settings.copy(brightness = it)) }
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -88,6 +98,38 @@ fun ReaderSettingsSheet(
         }
     }
 }
+
+/** Slider in 5 % steps (each step is persisted, so dragging doesn't write on every frame) + a "System" chip. */
+@Composable
+private fun BrightnessRow(brightness: Float?, onChange: (Float?) -> Unit) {
+    val label = stringResource(R.string.reader_settings_brightness)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(Icons.Outlined.BrightnessLow, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        var dragging by remember { mutableStateOf(false) }
+        val state = remember { SliderState(brightness ?: DEFAULT_SLIDER_BRIGHTNESS, 0, ReaderSettings.MIN_BRIGHTNESS..1f) }
+        if (!dragging) state.value = brightness ?: DEFAULT_SLIDER_BRIGHTNESS
+        Slider(
+            state = state,
+            onValueChange = { value ->
+                dragging = true
+                state.value = value
+                val snapped = ((value / ReaderSettings.BRIGHTNESS_STEP).roundToInt() * ReaderSettings.BRIGHTNESS_STEP)
+                    .coerceIn(ReaderSettings.MIN_BRIGHTNESS, 1f)
+                if (snapped != brightness) onChange(snapped)
+            },
+            onValueChangeFinished = { dragging = false },
+            modifier = Modifier.weight(1f).semantics { contentDescription = label },
+        )
+        FilterChip(
+            selected = brightness == null,
+            onClick = { onChange(null) },
+            label = { Text(stringResource(R.string.reader_settings_brightness_system)) },
+        )
+    }
+}
+
+/** Where the slider sits while the system brightness is in use. */
+private const val DEFAULT_SLIDER_BRIGHTNESS = 0.5f
 
 @Composable
 private fun TypographySections(settings: ReaderSettings, onChange: (ReaderSettings) -> Unit) {

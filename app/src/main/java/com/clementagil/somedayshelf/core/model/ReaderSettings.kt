@@ -16,6 +16,8 @@ data class ReaderSettings(
     val margins: Float = 1f,
     val pageTheme: PageTheme = PageTheme.WHITE,
     val volumeKeysTurnPages: Boolean = false,
+    /** Reader window brightness in [MIN_BRIGHTNESS]..1; null follows the system brightness. */
+    val brightness: Float? = null,
 ) {
     companion object {
         const val MIN_FONT_SCALE = 0.75f
@@ -23,5 +25,9 @@ data class ReaderSettings(
         const val FONT_SCALE_STEP = 0.125f
         val LINE_SPACINGS = listOf(1.2f, 1.5f, 1.8f)
         val MARGINS = listOf(0.5f, 1f, 1.5f)
+
+        /** Never fully dark: a black screen would look like the app froze. */
+        const val MIN_BRIGHTNESS = 0.05f
+        const val BRIGHTNESS_STEP = 0.05f
     }
 }

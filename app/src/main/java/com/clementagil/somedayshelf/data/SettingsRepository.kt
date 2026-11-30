@@ -80,6 +80,7 @@ class SettingsRepository @Inject constructor(
                 margins = prefs[Keys.READER_MARGINS]?.takeIf { it in ReaderSettings.MARGINS } ?: defaults.margins,
                 pageTheme = enumOrDefault(prefs[Keys.READER_PAGE_THEME], defaults.pageTheme),
                 volumeKeysTurnPages = prefs[Keys.READER_VOLUME_KEYS] ?: defaults.volumeKeysTurnPages,
+                brightness = prefs[Keys.READER_BRIGHTNESS]?.coerceIn(ReaderSettings.MIN_BRIGHTNESS, 1f),
             )
         }
         .distinctUntilChanged()
@@ -92,6 +93,11 @@ class SettingsRepository @Inject constructor(
         prefs[Keys.READER_MARGINS] = settings.margins
         prefs[Keys.READER_PAGE_THEME] = settings.pageTheme.name
         prefs[Keys.READER_VOLUME_KEYS] = settings.volumeKeysTurnPages
+        if (settings.brightness == null) {
+            prefs.remove(Keys.READER_BRIGHTNESS)
+        } else {
+            prefs[Keys.READER_BRIGHTNESS] = settings.brightness.coerceIn(ReaderSettings.MIN_BRIGHTNESS, 1f)
+        }
     }
 
     /** Start (epoch day) of the most recent recap of [type] already shown; recaps are auto-shown once. */
@@ -141,6 +147,7 @@ class SettingsRepository @Inject constructor(
         val READER_MARGINS = floatPreferencesKey("reader_margins")
         val READER_PAGE_THEME = stringPreferencesKey("reader_page_theme")
         val READER_VOLUME_KEYS = booleanPreferencesKey("reader_volume_keys")
+        val READER_BRIGHTNESS = floatPreferencesKey("reader_brightness")
     }
 
     private companion object {

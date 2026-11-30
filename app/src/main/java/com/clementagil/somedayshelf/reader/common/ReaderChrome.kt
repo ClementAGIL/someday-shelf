@@ -1,5 +1,6 @@
 package com.clementagil.somedayshelf.reader.common
 
+import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -88,6 +89,22 @@ fun KeepScreenOn(lastPageTurn: Any?) {
 }
 
 private const val KEEP_SCREEN_ON_MS = 10 * 60_000L
+
+/** Overrides the brightness of the reader window only ([brightness] null = system); restored on exit. */
+@Composable
+fun ReaderBrightness(brightness: Float?) {
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(window, brightness) {
+        window.attributes = window.attributes.apply {
+            screenBrightness = brightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+        onDispose {
+            window.attributes = window.attributes.apply {
+                screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+        }
+    }
+}
 
 /** Overlay chrome shared by all readers: top bar with title/actions, bottom bar with position. */
 @OptIn(ExperimentalMaterial3Api::class)

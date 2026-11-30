@@ -48,6 +48,7 @@ import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
 import com.clementagil.somedayshelf.reader.common.KeepScreenOn
+import com.clementagil.somedayshelf.reader.common.ReaderBrightness
 import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
@@ -92,6 +93,7 @@ private fun PagedReader(
     }
     ImmersiveMode(chromeVisible)
     KeepScreenOn(pagerState.settledPage)
+    ReaderBrightness(settings.brightness)
     VolumeKeyPaging(
         enabled = settings.volumeKeysTurnPages,
         onPrevious = { scope.launch { pagerState.animateScrollToPage((pagerState.currentPage - 1).coerceAtLeast(0)) } },
