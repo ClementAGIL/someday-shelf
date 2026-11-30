@@ -75,8 +75,8 @@ private val MIN_SPINE = 16.dp
 private val MAX_SPINE = 54.dp
 private val SPINE_GAP = 2.dp
 private val SPINE_TEXT = Color(0xFFF3E3C7)
-private val PLANK = Color(0xFF8A5A1F)
-private val PLANK_SHADOW = Color(0xFF5E3C12)
+private val PLANK = Color(0xFFF8BC2C)
+private val PLANK_SHADOW = Color(0xFFC98F12)
 
 private data class PlacedSpine(val spine: Spine, val rect: Rect)
 

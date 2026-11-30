@@ -73,14 +73,14 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val Gold = Color(0xFFF4C542)
+private val Gold = Color(0xFFF8BC2C)
 private val GoldLight = Color(0xFFFFF1B8)
 private val GoldDeep = Color(0xFFB7791F)
 private val MedalInk = Color(0xFF6B4100)
 private val Paper = Color(0xFFFBF6EA)
 private val Ink = Color(0xFFCFC6B4)
-private val Plank = Color(0xFF8A5A1F)
-private val PlankShadow = Color(0xFF5E3C12)
+private val Plank = Color(0xFFF8BC2C)
+private val PlankShadow = Color(0xFFC98F12)
 private val SpineText = Color(0xFFF3E3C7)
 private val Scrim = Color(0xFF0B0A12)
 private val ConfettiColors = listOf(
