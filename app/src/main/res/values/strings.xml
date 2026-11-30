@@ -35,6 +35,8 @@
     <string name="library_search_hint">Title or author</string>
     <string name="library_search_close">Close search</string>
     <string name="library_search_empty">No book matches “%1$s”.</string>
+    <string name="library_time_left">%1$s left</string>
+    <string name="library_time_left_estimate">~%1$s left</string>
     <string name="library_shelf_empty">Nothing on this shelf yet.</string>
     <string name="library_audiobook">Audiobook</string>
     <string name="library_missing">File missing</string>

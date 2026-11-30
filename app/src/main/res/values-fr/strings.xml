@@ -33,6 +33,8 @@
     <string name="library_search_hint">Titre ou auteur</string>
     <string name="library_search_close">Fermer la recherche</string>
     <string name="library_search_empty">Aucun livre ne correspond à « %1$s ».</string>
+    <string name="library_time_left">Encore %1$s</string>
+    <string name="library_time_left_estimate">Encore ~%1$s</string>
     <string name="library_shelf_empty">Rien sur cette étagère pour l’instant.</string>
     <string name="library_audiobook">Livre audio</string>
     <string name="library_missing">Fichier introuvable</string>

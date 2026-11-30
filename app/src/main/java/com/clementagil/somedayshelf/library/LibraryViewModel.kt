@@ -3,6 +3,7 @@ package com.clementagil.somedayshelf.library
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.clementagil.somedayshelf.core.database.dao.ReadingSessionDao
 import com.clementagil.somedayshelf.core.model.LibrarySort
 import com.clementagil.somedayshelf.core.model.LibraryViewMode
 import com.clementagil.somedayshelf.core.model.ReadingStatus
@@ -46,15 +47,22 @@ class LibraryViewModel @Inject constructor(
     private val repository: LibraryRepository,
     private val settings: SettingsRepository,
     gamification: GamificationRepository,
+    sessionDao: ReadingSessionDao,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
     private val filter = savedState.getStateFlow<String?>(KEY_FILTER, null)
     private val query = savedState.getStateFlow(KEY_QUERY, "")
 
-    private val items = combine(repository.books, repository.audiobooks, repository.audiobookListened) { books, audiobooks, listened ->
+    private val items = combine(
+        repository.books,
+        repository.audiobooks,
+        repository.audiobookListened,
+        sessionDao.observeBookPaces(),
+    ) { books, audiobooks, listened, paces ->
         val listenedById = listened.associate { it.audiobookId to it.listenedMs }
-        books.map { LibraryItem.Ebook(it) } + audiobooks.map { LibraryItem.Audio(it, listenedById[it.id] ?: 0L) }
+        val estimator = TimeLeftEstimator(paces)
+        books.map { LibraryItem.Ebook(it, estimator.remainingMs(it)) } + audiobooks.map { LibraryItem.Audio(it, listenedById[it.id] ?: 0L) }
     }
 
     val uiState: StateFlow<LibraryUiState> = combine(

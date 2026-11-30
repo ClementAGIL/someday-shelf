@@ -9,6 +9,7 @@ import androidx.room.Upsert
 import com.clementagil.somedayshelf.core.database.entity.ReadingSessionEntity
 import com.clementagil.somedayshelf.core.database.entity.UnlockedBadgeEntity
 import com.clementagil.somedayshelf.core.database.entity.UserProgressEntity
+import com.clementagil.somedayshelf.core.model.BookFormat
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -32,6 +33,18 @@ interface ReadingSessionDao {
     @Query("SELECT * FROM reading_session ORDER BY startedAt")
     suspend fun getAll(): List<ReadingSessionEntity>
 
+    /**
+     * Reading pace per book. Sessions faster than [MIN_MS_PER_PAGE] per page are left out: they contain
+     * a jump (contents, seek bar), not reading.
+     */
+    @Query(
+        "SELECT s.bookId AS bookId, b.format AS format, SUM(s.durationMs) AS durationMs, SUM(s.pagesRead) AS pages " +
+            "FROM reading_session s JOIN book b ON b.id = s.bookId " +
+            "WHERE s.type = 'EBOOK' AND s.pagesRead > 0 AND s.durationMs >= s.pagesRead * $MIN_MS_PER_PAGE " +
+            "GROUP BY s.bookId",
+    )
+    fun observeBookPaces(): Flow<List<BookPace>>
+
     @Query("SELECT MIN(startedAt) FROM reading_session")
     suspend fun firstSessionStart(): Long?
 
@@ -44,6 +57,10 @@ interface ReadingSessionDao {
     @Query("UPDATE reading_session SET xpEarned = :xp WHERE id = :id")
     suspend fun setXp(id: Long, xp: Int)
 }
+
+private const val MIN_MS_PER_PAGE = 8_000
+
+data class BookPace(val bookId: Long, val format: BookFormat, val durationMs: Long, val pages: Int)
 
 @Dao
 interface UserProgressDao {

@@ -19,8 +19,12 @@ sealed interface LibraryItem {
     val lastActivityAt: Long?
     val dateAdded: Long
     val isMissing: Boolean
+    /** Time left to finish, when known. */
+    val timeLeftMs: Long?
+    /** False when [timeLeftMs] is an estimate from the user's reading pace. */
+    val isTimeLeftExact: Boolean
 
-    data class Ebook(val book: BookEntity) : LibraryItem {
+    data class Ebook(val book: BookEntity, override val timeLeftMs: Long? = null) : LibraryItem {
         override val id get() = book.id
         override val key get() = "book-${book.id}"
         override val title get() = book.title
@@ -31,6 +35,7 @@ sealed interface LibraryItem {
         override val lastActivityAt get() = book.lastOpenedAt
         override val dateAdded get() = book.dateAdded
         override val isMissing get() = book.isMissing
+        override val isTimeLeftExact get() = false
     }
 
     data class Audio(val audiobook: AudiobookEntity, val listenedMs: Long) : LibraryItem {
@@ -45,6 +50,9 @@ sealed interface LibraryItem {
         override val lastActivityAt get() = audiobook.lastPlayedAt
         override val dateAdded get() = audiobook.dateAdded
         override val isMissing get() = audiobook.isMissing
+        // At 1× speed: the remaining length of the recording.
+        override val timeLeftMs get() = audiobook.totalDurationMs.takeIf { it > 0 }?.let { (it - listenedMs).coerceAtLeast(0) }
+        override val isTimeLeftExact get() = true
     }
 }
 

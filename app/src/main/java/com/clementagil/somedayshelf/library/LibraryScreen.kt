@@ -88,6 +88,7 @@ import com.clementagil.somedayshelf.core.model.LibrarySort
 import com.clementagil.somedayshelf.core.model.LibraryViewMode
 import com.clementagil.somedayshelf.core.model.ReadingStatus
 import com.clementagil.somedayshelf.ui.components.BookCover
+import com.clementagil.somedayshelf.ui.components.durationText
 import kotlin.math.roundToInt
 
 @StringRes
@@ -367,7 +368,7 @@ private fun ContinueCard(item: LibraryItem, onOpen: () -> Unit) {
                     drawStopIndicator = {},
                 )
                 Text(
-                    stringResource(R.string.library_percent, percent),
+                    listOfNotNull(stringResource(R.string.library_percent, percent), timeLeftText(item)).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -428,7 +429,29 @@ private fun GridCard(item: LibraryItem, modifier: Modifier) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        if (item.status == ReadingStatus.READING && !item.isMissing) {
+            timeLeftText(item)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            }
+        }
     }
+}
+
+/** "~2 h 10 min left" (estimate) or "2 h 10 min left" (audiobook); null when unknown or done. */
+@Composable
+private fun timeLeftText(item: LibraryItem): String? {
+    val ms = item.timeLeftMs?.takeIf { it > 0 } ?: return null
+    return if (item.isTimeLeftExact) {
+        stringResource(R.string.library_time_left, durationText(ms))
+    } else {
+        stringResource(R.string.library_time_left_estimate, durationText(roundEstimate(ms)))
+    }
+}
+
+/** An estimate shouldn't look precise: 5-minute steps under an hour, 15-minute steps above. */
+private fun roundEstimate(ms: Long): Long {
+    val step = if (ms < 60 * 60_000L) 5 * 60_000L else 15 * 60_000L
+    return ((ms + step / 2) / step * step).coerceAtLeast(step)
 }
 
 @Composable
@@ -448,7 +471,9 @@ private fun ListRow(item: LibraryItem, modifier: Modifier) {
             }
             val detail = when {
                 item.isMissing -> stringResource(R.string.library_missing)
-                item.status == ReadingStatus.READING -> stringResource(R.string.library_percent, (item.progress * 100).roundToInt())
+                item.status == ReadingStatus.READING ->
+                    listOfNotNull(stringResource(R.string.library_percent, (item.progress * 100).roundToInt()), timeLeftText(item))
+                        .joinToString(" · ")
                 else -> null
             }
             detail?.let {
