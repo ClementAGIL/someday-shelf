@@ -31,4 +31,14 @@
         <item quantity="many">Étagère avec %d livres terminés</item>
         <item quantity="other">Étagère avec %d livres terminés</item>
     </plurals>
+    <plurals name="away_finished_many">
+        <item quantity="one">🎉 Vous avez terminé %d livre pendant que l’app était fermée</item>
+        <item quantity="many">🎉 Vous avez terminé %d livres pendant que l’app était fermée</item>
+        <item quantity="other">🎉 Vous avez terminé %d livres pendant que l’app était fermée</item>
+    </plurals>
+    <plurals name="away_badges">
+        <item quantity="one">🏅 %d nouveau badge débloqué</item>
+        <item quantity="many">🏅 %d nouveaux badges débloqués</item>
+        <item quantity="other">🏅 %d nouveaux badges débloqués</item>
+    </plurals>
 </resources>

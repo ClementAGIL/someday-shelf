@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -149,13 +150,27 @@ class GamificationRepository @Inject constructor(
         fresh.forEach { _celebrations.tryEmit(Celebration.BookFinished(it.copy(shelfNeighbours = shelf))) }
     }
 
+    /** Books finished and badges unlocked after [sinceMs], oldest first. */
+    suspend fun happenedSince(sinceMs: Long): AwayNews {
+        val books = bookDao.observeAll().first()
+            .filter { it.status == ReadingStatus.FINISHED && (it.finishedAt ?: 0L) > sinceMs }
+            .map { FinishedBook("book-${it.id}", it.title, it.author, it.coverPath, isAudio = false, it.finishedAt ?: 0L) }
+        val audiobooks = audiobookDao.observeAll().first()
+            .filter { it.status == ReadingStatus.FINISHED && (it.finishedAt ?: 0L) > sinceMs }
+            .map { FinishedBook("audio-${it.id}", it.title, it.author, it.coverPath, isAudio = true, it.finishedAt ?: 0L) }
+        val badges = badgeDao.observeAll().first()
+            .filter { it.unlockedAt > sinceMs }
+            .mapNotNull { row -> Badge.byId(row.badgeId)?.let { Celebration.BadgeUnlocked(it, row.unlockedAt) } }
+        return AwayNews((books + audiobooks).sortedBy { it.finishedAt }, badges.sortedBy { it.unlockedAt })
+    }
+
     /** Badges are never revoked: only newly earned ones are inserted. */
     private suspend fun unlock(earned: Set<Badge>) {
         val already = badgeDao.getUnlockedIds().toSet()
         val now = System.currentTimeMillis()
         val fresh = earned.filter { it.id !in already }
         fresh.forEach { badgeDao.insert(UnlockedBadgeEntity(it.id, now)) }
-        fresh.forEach { _celebrations.tryEmit(Celebration.BadgeUnlocked(it)) }
+        fresh.forEach { _celebrations.tryEmit(Celebration.BadgeUnlocked(it, now)) }
     }
 
     private companion object {

@@ -199,8 +199,10 @@ ui/            theme, shared components (covers, charts, durations), navigation 
     finished (detected by diffing the finished set between recomputations, so nothing fires for what was finished at app start)
     and then the badges they unlocked. `CelebrationsViewModel` (activity-scoped, at most 5 queued) shows them one at a time in
     `CelebrationOverlay`, above every screen including the readers. Animations run on one frame clock read inside draw/layer
-    lambdas (no per-frame recomposition), and confetti follows analytic paths. Events are not persisted: a book finished while
-    no activity exists is not celebrated later.
+    lambdas (no per-frame recomposition), and confetti follows analytic paths. A book finished while
+    no activity exists is caught on the next launch instead: a persisted `celebrated_until` mark (DataStore) advances as
+    celebrations are dismissed, and anything finished/unlocked after it gets one short snackbar ("while the app was closed").
+    The mark starts at "now" on the first launch with the feature, so history is never reported as missed.
 
 ---
 

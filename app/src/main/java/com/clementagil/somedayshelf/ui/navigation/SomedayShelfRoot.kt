@@ -16,9 +16,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
+import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -114,9 +121,32 @@ fun SomedayShelfRoot() {
 
     val celebrations: CelebrationsViewModel = hiltViewModel()
     val celebration by celebrations.current.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    LaunchedEffect(celebrations) {
+        // Books finished / badges unlocked while the app was closed: a short message, not the full show.
+        celebrations.awayNews.filterNotNull().collect { news ->
+            celebrations.awayNewsShown()
+            val parts = buildList {
+                when (news.books.size) {
+                    0 -> Unit
+                    1 -> add(resources.getString(R.string.away_finished_one, news.books.first().title))
+                    else -> add(resources.getQuantityString(R.plurals.away_finished_many, news.books.size, news.books.size))
+                }
+                if (news.badges.isNotEmpty()) add(resources.getQuantityString(R.plurals.away_badges, news.badges.size, news.badges.size))
+            }
+            val result = snackbarHostState.showSnackbar(
+                message = parts.joinToString("\n"),
+                actionLabel = resources.getString(R.string.away_see_shelf),
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) navController.navigateTopLevel(ShelfRoute)
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
             contentWindowInsets = WindowInsets(0),
             bottomBar = {

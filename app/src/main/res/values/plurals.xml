@@ -24,4 +24,12 @@
         <item quantity="one">Bookshelf with %d finished book</item>
         <item quantity="other">Bookshelf with %d finished books</item>
     </plurals>
+    <plurals name="away_finished_many">
+        <item quantity="one">🎉 You finished %d book while the app was closed</item>
+        <item quantity="other">🎉 You finished %d books while the app was closed</item>
+    </plurals>
+    <plurals name="away_badges">
+        <item quantity="one">🏅 %d new badge unlocked</item>
+        <item quantity="other">🏅 %d new badges unlocked</item>
+    </plurals>
 </resources>

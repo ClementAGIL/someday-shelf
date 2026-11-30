@@ -108,6 +108,14 @@ class SettingsRepository @Inject constructor(
     suspend fun setLastSeenRecapStart(type: String, epochDay: Long) =
         dataStore.edit { it[longPreferencesKey("last_seen_recap_$type")] = epochDay }
 
+    /** Celebrations (finished books, badges) up to this time (epoch ms) were shown; null before the first launch with them. */
+    suspend fun celebratedUntil(): Long? = dataStore.data.first()[Keys.CELEBRATED_UNTIL]
+
+    /** Moves the mark forward only: celebrations shown out of order never make it go back. */
+    suspend fun advanceCelebratedUntil(epochMs: Long) = dataStore.edit { prefs ->
+        if (epochMs > (prefs[Keys.CELEBRATED_UNTIL] ?: Long.MIN_VALUE)) prefs[Keys.CELEBRATED_UNTIL] = epochMs
+    }
+
     /** Version of the metadata extraction logic that produced the stored library metadata. */
     suspend fun getMetadataVersion(): Int = dataStore.data.first()[Keys.METADATA_VERSION] ?: 0
 
@@ -145,6 +153,7 @@ class SettingsRepository @Inject constructor(
         val LIBRARY_VIEW = stringPreferencesKey("library_view_mode")
         val LIBRARY_SORT = stringPreferencesKey("library_sort")
         val METADATA_VERSION = intPreferencesKey("metadata_version")
+        val CELEBRATED_UNTIL = longPreferencesKey("celebrated_until")
         val READER_FONT_SCALE = floatPreferencesKey("reader_font_scale")
         val READER_FONT = stringPreferencesKey("reader_font")
         val READER_LINE_SPACING = floatPreferencesKey("reader_line_spacing")

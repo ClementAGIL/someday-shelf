@@ -192,6 +192,8 @@
     <string name="badges_title">Badges · %1$d / %2$d</string>
     <string name="badge_unlocked">Unlocked</string>
     <string name="badge_locked">Locked</string>
+    <string name="away_finished_one">🎉 You finished “%1$s” while the app was closed</string>
+    <string name="away_see_shelf">See shelf</string>
     <string name="celebration_book_finished">BOOK FINISHED!</string>
     <string name="celebration_audiobook_finished">AUDIOBOOK FINISHED!</string>
     <string name="celebration_added_to_shelf">Added to your Finished shelf</string>

@@ -190,6 +190,8 @@
     <string name="badges_title">Badges · %1$d / %2$d</string>
     <string name="badge_unlocked">Débloqué</string>
     <string name="badge_locked">Verrouillé</string>
+    <string name="away_finished_one">🎉 Vous avez terminé « %1$s » pendant que l’app était fermée</string>
+    <string name="away_see_shelf">Voir l’étagère</string>
     <string name="celebration_book_finished">LIVRE TERMINÉ !</string>
     <string name="celebration_audiobook_finished">LIVRE AUDIO TERMINÉ !</string>
     <string name="celebration_added_to_shelf">Ajouté à votre étagère des livres terminés</string>
