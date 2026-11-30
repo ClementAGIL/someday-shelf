@@ -20,10 +20,6 @@
         <item quantity="one">Reading streak: %d day</item>
         <item quantity="other">Reading streak: %d days</item>
     </plurals>
-    <plurals name="badge_unlocked_many">
-        <item quantity="one">%d badge unlocked!</item>
-        <item quantity="other">%d badges unlocked!</item>
-    </plurals>
     <plurals name="bookshelf_description">
         <item quantity="one">Bookshelf with %d finished book</item>
         <item quantity="other">Bookshelf with %d finished books</item>

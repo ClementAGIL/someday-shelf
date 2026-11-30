@@ -188,7 +188,14 @@
     <string name="badges_title">Badges · %1$d / %2$d</string>
     <string name="badge_unlocked">Débloqué</string>
     <string name="badge_locked">Verrouillé</string>
-    <string name="badge_unlocked_one">Badge débloqué : %1$s</string>
+    <string name="celebration_book_finished">LIVRE TERMINÉ !</string>
+    <string name="celebration_audiobook_finished">LIVRE AUDIO TERMINÉ !</string>
+    <string name="celebration_added_to_shelf">Ajouté à votre étagère des livres terminés</string>
+    <string name="celebration_xp">+%1$d XP</string>
+    <string name="celebration_see_shelf">Voir mon étagère</string>
+    <string name="celebration_badge">BADGE DÉBLOQUÉ !</string>
+    <string name="celebration_tap_to_continue">Touchez l’écran pour continuer</string>
+    <string name="celebration_continue">Continuer</string>
     <string name="badge_first_session">Première page</string>
     <string name="badge_first_session_desc">Lire ou écouter pour la première fois</string>
     <string name="badge_first_finish">Fin</string>

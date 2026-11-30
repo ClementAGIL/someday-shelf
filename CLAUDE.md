@@ -195,6 +195,12 @@ ui/            theme, shared components (covers, charts, durations), navigation 
     opt-in setting is on; held keys don't auto-repeat, and key-ups are consumed so the volume panel never appears.
     Reader preferences that apply to every reader (volume keys, brightness) live in `ReaderSettings`, and the PDF/CBZ
     reader shows the settings sheet without its typography sections.
+23. **Celebrations** replace the badge snackbar. `GamificationRepository.celebrations` emits, in order, the books that just became
+    finished (detected by diffing the finished set between recomputations, so nothing fires for what was finished at app start)
+    and then the badges they unlocked. `CelebrationsViewModel` (activity-scoped, at most 5 queued) shows them one at a time in
+    `CelebrationOverlay`, above every screen including the readers. Animations run on one frame clock read inside draw/layer
+    lambdas (no per-frame recomposition), and confetti follows analytic paths. Events are not persisted: a book finished while
+    no activity exists is not celebrated later.
 
 ---
 
@@ -244,6 +250,6 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 - [x] 28. `feat(library)`: search the library by title/author
 - [x] 29. `feat(library)`: time-left estimate on cards (exact for audiobooks, own pace for ebooks)
 - [x] 30. `feat(player)`: smart rewind on resume after a pause (opt-in setting)
-- [ ] 31. `feat(gamification)`: celebration animations (badge unlock, finished book closing onto the shelf)
+- [x] 31. `feat(gamification)`: celebration animations (badge unlock, finished book closing onto the shelf)
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.

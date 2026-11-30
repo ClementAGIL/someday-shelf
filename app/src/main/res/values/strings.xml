@@ -190,7 +190,14 @@
     <string name="badges_title">Badges · %1$d / %2$d</string>
     <string name="badge_unlocked">Unlocked</string>
     <string name="badge_locked">Locked</string>
-    <string name="badge_unlocked_one">Badge unlocked: %1$s</string>
+    <string name="celebration_book_finished">BOOK FINISHED!</string>
+    <string name="celebration_audiobook_finished">AUDIOBOOK FINISHED!</string>
+    <string name="celebration_added_to_shelf">Added to your Finished shelf</string>
+    <string name="celebration_xp">+%1$d XP</string>
+    <string name="celebration_see_shelf">See my shelf</string>
+    <string name="celebration_badge">BADGE UNLOCKED!</string>
+    <string name="celebration_tap_to_continue">Tap anywhere to continue</string>
+    <string name="celebration_continue">Continue</string>
     <string name="badge_first_session">First page</string>
     <string name="badge_first_session_desc">Read or listen for the first time</string>
     <string name="badge_first_finish">The end</string>

@@ -6,6 +6,8 @@ import com.clementagil.somedayshelf.core.database.dao.BadgeDao
 import com.clementagil.somedayshelf.core.database.dao.BookDao
 import com.clementagil.somedayshelf.core.database.dao.ReadingSessionDao
 import com.clementagil.somedayshelf.core.database.dao.UserProgressDao
+import com.clementagil.somedayshelf.core.database.entity.BookEntity
+import com.clementagil.somedayshelf.core.database.entity.AudiobookEntity
 import com.clementagil.somedayshelf.core.database.entity.UnlockedBadgeEntity
 import com.clementagil.somedayshelf.core.database.entity.UserProgressEntity
 import com.clementagil.somedayshelf.core.di.ApplicationScope
@@ -31,6 +33,18 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** A book or audiobook that just reached the Finished shelf. */
+data class FinishedBook(
+    val key: String,
+    val title: String,
+    val author: String?,
+    val coverPath: String?,
+    val isAudio: Boolean,
+    val finishedAt: Long,
+    /** Titles of the books already on the shelf (up to a handful, most recent last). */
+    val shelfNeighbours: List<String> = emptyList(),
+)
+
 /**
  * Keeps `user_progress` and each session's `xpEarned` in sync with the full history by recomputing
  * [GamificationEngine] whenever sessions or finished books change. Writes only what differs, so its
@@ -55,10 +69,17 @@ class GamificationRepository @Inject constructor(
     /** Unlocked badge ids with their unlock time. */
     val unlockedBadges: Flow<Map<String, Long>> = badgeDao.observeAll().map { list -> list.associate { it.badgeId to it.unlockedAt } }
 
-    private val _newBadges = MutableSharedFlow<List<Badge>>(extraBufferCapacity = 4)
+    private val _celebrations = MutableSharedFlow<Celebration>(extraBufferCapacity = 16)
 
-    /** Badges unlocked while the app runs (for a one-off celebration); not replayed. */
-    val newBadges: SharedFlow<List<Badge>> = _newBadges.asSharedFlow()
+    /**
+     * Things that happened while the app runs, in order: books and audiobooks that became finished
+     * (manual mark, 98 % read, last track ended), then the badges unlocked. Not replayed; nothing is
+     * emitted for what was already finished or unlocked when the app started.
+     */
+    val celebrations: SharedFlow<Celebration> = _celebrations.asSharedFlow()
+
+    /** Keys of the items finished at the previous recomputation; null before the first one. */
+    private var knownFinished: Set<String>? = null
 
     /** Idempotent: starts the background synchronisation once per process. */
     @OptIn(FlowPreview::class)
@@ -87,6 +108,8 @@ class GamificationRepository @Inject constructor(
                         state to BadgeEvaluator.earned(inputs)
                     }
                     persist(state, sessions.associate { it.id to it.xpEarned })
+                    // The book celebration comes before the badges it may have unlocked.
+                    announceFinished(books, audiobooks)
                     unlock(earned)
                 }
         }
@@ -110,16 +133,33 @@ class GamificationRepository @Inject constructor(
         }
     }
 
+    private fun announceFinished(books: List<BookEntity>, audiobooks: List<AudiobookEntity>) {
+        val finished = books.filter { it.status == ReadingStatus.FINISHED }.map { book ->
+            FinishedBook("book-${book.id}", book.title, book.author, book.coverPath, isAudio = false, book.finishedAt ?: 0L)
+        } + audiobooks.filter { it.status == ReadingStatus.FINISHED }.map { audiobook ->
+            FinishedBook("audio-${audiobook.id}", audiobook.title, audiobook.author, audiobook.coverPath, isAudio = true, audiobook.finishedAt ?: 0L)
+        }
+        val known = knownFinished
+        knownFinished = finished.mapTo(HashSet()) { it.key }
+        if (known == null) return
+        val fresh = finished.filter { it.key !in known }
+        if (fresh.isEmpty()) return
+        // Neighbours on the shelf: the books finished before, most recent last.
+        val shelf = finished.filter { it.key in known }.sortedBy { it.finishedAt }.takeLast(SHELF_NEIGHBOURS).map { it.title }
+        fresh.forEach { _celebrations.tryEmit(Celebration.BookFinished(it.copy(shelfNeighbours = shelf))) }
+    }
+
     /** Badges are never revoked: only newly earned ones are inserted. */
     private suspend fun unlock(earned: Set<Badge>) {
         val already = badgeDao.getUnlockedIds().toSet()
         val now = System.currentTimeMillis()
         val fresh = earned.filter { it.id !in already }
         fresh.forEach { badgeDao.insert(UnlockedBadgeEntity(it.id, now)) }
-        if (fresh.isNotEmpty()) _newBadges.tryEmit(fresh)
+        fresh.forEach { _celebrations.tryEmit(Celebration.BadgeUnlocked(it)) }
     }
 
     private companion object {
         const val RECOMPUTE_DEBOUNCE_MS = 1_000L
+        const val SHELF_NEIGHBOURS = 6
     }
 }

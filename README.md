@@ -17,13 +17,13 @@ The library is split into three shelves:
 
 | Area | What it does |
 | --- | --- |
-| Library | Imports a folder you pick (Storage Access Framework), extracts titles, authors and covers, and lets you sort, filter and switch between grid and list |
-| Ebooks | EPUB (via Readium), PDF, CBZ comics, plain TXT, with an exact resume position and adjustable font, spacing, margins and page theme |
-| Audiobooks | MP3, M4A/M4B (with chapters), OGG/OPUS, FLAC/WAV, including multi-file audiobooks; background playback, lockscreen controls, 0.75–3× speed, sleep timer |
+| Library | Imports a folder you pick (Storage Access Framework), extracts titles, authors and covers, and lets you search, sort, filter and switch between grid and list; a "Continue" card resumes the latest book, and books in progress show the time left |
+| Ebooks | EPUB (via Readium), PDF, CBZ comics, plain TXT, with an exact resume position, a table of contents (EPUB) and a draggable progress bar, adjustable font, spacing, margins, page theme and brightness, optional page turns with the volume keys; the screen stays on while you read |
+| Audiobooks | MP3, M4A/M4B (with chapters), OGG/OPUS, FLAC/WAV, including multi-file audiobooks; background playback, lockscreen controls, 0.75–3× speed, sleep timer, optional smart rewind after a pause |
 | Reminders | A daily notification at your chosen time and days. Its wording changes from day to day, and it stays quiet if you've already read that day |
-| Stats | Pages read, minutes listened and total time for the week, month, year and all-time, with bar charts |
+| Stats | Pages read, minutes listened and total time for the week, month, year and all-time, with bar charts and an optional weekly goal |
 | Recaps | Swipeable weekly/monthly/yearly summaries with a "reading personality" tag and a fun (clearly not scientific) comparison |
-| Gamification | Time-based XP, levels, a daily streak with a multiplier and freeze days, 10 badges, and the finished-books bookshelf (all recomputed from your reading history) |
+| Gamification | Time-based XP, levels, a daily streak with a multiplier and freeze days, 10 badges, and the finished-books bookshelf (all recomputed from your reading history); a finished book closes and slides onto the shelf, and a new badge gets its own animated moment |
 | Settings | English / French (independent of the phone's language), Light / Dark / System theme |
 
 Not supported on purpose: MOBI/AZW3 (convert them to EPUB with Calibre first), CBR, cloud sync, any store.

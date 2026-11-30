@@ -1,7 +1,9 @@
 package com.clementagil.somedayshelf.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -16,15 +18,12 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -38,7 +37,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.model.BookFormat
-import com.clementagil.somedayshelf.gamification.BadgeUnlocksViewModel
+import com.clementagil.somedayshelf.gamification.CelebrationOverlay
+import com.clementagil.somedayshelf.gamification.CelebrationsViewModel
 import com.clementagil.somedayshelf.gamification.ShelfDestination
 import com.clementagil.somedayshelf.library.LibraryDestination
 import com.clementagil.somedayshelf.library.LibraryItem
@@ -75,6 +75,13 @@ private val topLevelDestinations = listOf(
 private fun NavDestination?.isIn(routeClass: KClass<*>): Boolean =
     this?.hierarchy?.any { it.hasRoute(routeClass) } == true
 
+/** Switches tab like the bottom bar does: one back stack per tab, state saved and restored. */
+private fun NavController.navigateTopLevel(route: Any) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
 private fun RecapPeriod.toRoute() = RecapRoute(type.name, start.toEpochDay())
 
 /** Ebook formats that have a reader. */
@@ -105,84 +112,75 @@ fun SomedayShelfRoot() {
         DeepLinks.consumed()
     }
 
-    val snackbarHostState = remember { SnackbarHostState() }
-    val badgeUnlocks: BadgeUnlocksViewModel = hiltViewModel()
-    val resources = LocalResources.current
-    LaunchedEffect(badgeUnlocks) {
-        badgeUnlocks.newBadges.collect { badges ->
-            val message = if (badges.size == 1) {
-                resources.getString(R.string.badge_unlocked_one, resources.getString(badges.first().title))
-            } else {
-                resources.getQuantityString(R.plurals.badge_unlocked_many, badges.size, badges.size)
-            }
-            snackbarHostState.showSnackbar(message)
-        }
-    }
+    val celebrations: CelebrationsViewModel = hiltViewModel()
+    val celebration by celebrations.current.collectAsStateWithLifecycle()
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            if (showBottomBar) Column {
-                MiniPlayer(onOpen = { navController.navigate(PlayerRoute(it)) })
-                NavigationBar {
-                    topLevelDestinations.forEach { dest ->
-                        NavigationBarItem(
-                            selected = currentDestination.isIn(dest.routeClass),
-                            onClick = {
-                                navController.navigate(dest.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(dest.icon, contentDescription = null) },
-                            label = { Text(stringResource(dest.label)) },
-                        )
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            // Each screen owns its top insets (its TopAppBar); the root only reserves the bottom bar.
+            contentWindowInsets = WindowInsets(0),
+            bottomBar = {
+                if (showBottomBar) Column {
+                    MiniPlayer(onOpen = { navController.navigate(PlayerRoute(it)) })
+                    NavigationBar {
+                        topLevelDestinations.forEach { dest ->
+                            NavigationBarItem(
+                                selected = currentDestination.isIn(dest.routeClass),
+                                onClick = {
+                                    navController.navigateTopLevel(dest.route)
+                                },
+                                icon = { Icon(dest.icon, contentDescription = null) },
+                                label = { Text(stringResource(dest.label)) },
+                            )
+                        }
                     }
                 }
-            }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = LibraryRoute,
-            modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
-        ) {
-            composable<LibraryRoute> {
-                LibraryDestination(
-                    onManageFolders = { navController.navigate(FoldersRoute) },
-                    canOpen = { it !is LibraryItem.Ebook || it.book.format in READABLE_FORMATS },
-                    onOpen = { item ->
-                        when (item) {
-                            is LibraryItem.Ebook -> navController.navigate(ReaderRoute(item.id, item.book.format.name))
-                            is LibraryItem.Audio -> navController.navigate(PlayerRoute(item.id))
-                        }
-                    },
-                )
-            }
-            composable<PlayerRoute> { PlayerDestination(onBack = { navController.popBackStack() }) }
-            composable<ReaderRoute> { entry ->
-                val onBack: () -> Unit = { navController.popBackStack() }
-                when (entry.toRoute<ReaderRoute>().format) {
-                    BookFormat.PDF.name -> PagedReaderDestination(hiltViewModel<PdfReaderViewModel>(), onBack)
-                    BookFormat.CBZ.name -> PagedReaderDestination(hiltViewModel<ComicReaderViewModel>(), onBack)
-                    BookFormat.TXT.name -> TxtReaderDestination(onBack)
-                    else -> EpubReaderDestination(onBack)
+            },
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = LibraryRoute,
+                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+            ) {
+                composable<LibraryRoute> {
+                    LibraryDestination(
+                        onManageFolders = { navController.navigate(FoldersRoute) },
+                        canOpen = { it !is LibraryItem.Ebook || it.book.format in READABLE_FORMATS },
+                        onOpen = { item ->
+                            when (item) {
+                                is LibraryItem.Ebook -> navController.navigate(ReaderRoute(item.id, item.book.format.name))
+                                is LibraryItem.Audio -> navController.navigate(PlayerRoute(item.id))
+                            }
+                        },
+                    )
                 }
+                composable<PlayerRoute> { PlayerDestination(onBack = { navController.popBackStack() }) }
+                composable<ReaderRoute> { entry ->
+                    val onBack: () -> Unit = { navController.popBackStack() }
+                    when (entry.toRoute<ReaderRoute>().format) {
+                        BookFormat.PDF.name -> PagedReaderDestination(hiltViewModel<PdfReaderViewModel>(), onBack)
+                        BookFormat.CBZ.name -> PagedReaderDestination(hiltViewModel<ComicReaderViewModel>(), onBack)
+                        BookFormat.TXT.name -> TxtReaderDestination(onBack)
+                        else -> EpubReaderDestination(onBack)
+                    }
+                }
+                composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
+                composable<StatsRoute> { StatsDestination(onOpenRecaps = { navController.navigate(RecapHistoryRoute) }) }
+                composable<RecapHistoryRoute> {
+                    RecapHistoryDestination(
+                        onBack = { navController.popBackStack() },
+                        onOpen = { navController.navigate(it.toRoute()) },
+                    )
+                }
+                composable<RecapRoute> { RecapDestination(onClose = { navController.popBackStack() }) }
+                composable<ShelfRoute> { ShelfDestination() }
+                composable<SettingsRoute> { SettingsDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
             }
-            composable<FoldersRoute> { FoldersDestination(onBack = navController::popBackStack) }
-            composable<StatsRoute> { StatsDestination(onOpenRecaps = { navController.navigate(RecapHistoryRoute) }) }
-            composable<RecapHistoryRoute> {
-                RecapHistoryDestination(
-                    onBack = { navController.popBackStack() },
-                    onOpen = { navController.navigate(it.toRoute()) },
-                )
-            }
-            composable<RecapRoute> { RecapDestination(onClose = { navController.popBackStack() }) }
-            composable<ShelfRoute> { ShelfDestination() }
-            composable<SettingsRoute> { SettingsDestination(onManageFolders = { navController.navigate(FoldersRoute) }) }
         }
+        CelebrationOverlay(
+            celebration = celebration,
+            onDismiss = celebrations::dismiss,
+            onOpenShelf = { navController.navigateTopLevel(ShelfRoute) },
+        )
     }
 }

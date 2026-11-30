@@ -26,11 +26,6 @@
         <item quantity="many">Série de lecture : %d jours</item>
         <item quantity="other">Série de lecture : %d jours</item>
     </plurals>
-    <plurals name="badge_unlocked_many">
-        <item quantity="one">%d badge débloqué !</item>
-        <item quantity="many">%d badges débloqués !</item>
-        <item quantity="other">%d badges débloqués !</item>
-    </plurals>
     <plurals name="bookshelf_description">
         <item quantity="one">Étagère avec %d livre terminé</item>
         <item quantity="many">Étagère avec %d livres terminés</item>
