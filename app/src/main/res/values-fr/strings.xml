@@ -67,6 +67,8 @@
     <string name="reader_settings_page_white">Blanc</string>
     <string name="reader_settings_page_sepia">Sépia</string>
     <string name="reader_settings_page_black">Noir</string>
+    <string name="reader_settings_volume_keys">Tourner les pages avec le volume</string>
+    <string name="reader_settings_volume_keys_description">Volume bas pour la page suivante, volume haut pour la précédente</string>
 
     <!-- Player -->
     <string name="player_error_unavailable">Ce livre audio n’est plus disponible. Vérifiez que ses fichiers sont toujours dans votre dossier.</string>

@@ -69,6 +69,8 @@
     <string name="reader_settings_page_white">White</string>
     <string name="reader_settings_page_sepia">Sepia</string>
     <string name="reader_settings_page_black">Black</string>
+    <string name="reader_settings_volume_keys">Volume keys turn pages</string>
+    <string name="reader_settings_volume_keys_description">Volume down for the next page, volume up for the previous one</string>
 
     <!-- Player -->
     <string name="player_error_unavailable">This audiobook is no longer available. Check that its files are still in your library folder.</string>

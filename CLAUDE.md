@@ -186,6 +186,11 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 20. **Weekly goal**: an optional time goal (reading + listening, presets 30 min–5 h) in DataStore. It's shown on the Stats week view
     and used as a baseline in weekly recaps ("you reached x% of your goal"). It earns no XP, because XP stays purely time-based (decision 13).
 21. **Debug builds only** for now; no release signing or R8 configuration yet.
+22. **Volume-key paging** is handled in `MainActivity.dispatchKeyEvent` (the EPUB WebView keeps focus, so Compose key
+    modifiers never fire). The reader on screen registers a `VolumeKeyHandler` through `VolumeKeyPaging` while the
+    opt-in setting is on; held keys don't auto-repeat, and key-ups are consumed so the volume panel never appears.
+    Reader preferences that apply to every reader (volume keys, brightness) live in `ReaderSettings`, and the PDF/CBZ
+    reader shows the settings sheet without its typography sections.
 
 ---
 
@@ -230,7 +235,7 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 
 ### Improvements round 2 (simple additions)
 - [x] 25. `feat(reader)`: keep the screen on while reading (released after 10 min without a page turn)
-- [ ] 26. `feat(reader)`: volume keys turn pages (opt-in, every reader)
+- [x] 26. `feat(reader)`: volume keys turn pages (opt-in, every reader)
 - [ ] 27. `feat(reader)`: in-reader brightness slider (window-only, "system" by default)
 - [ ] 28. `feat(library)`: search the library by title/author
 - [ ] 29. `feat(library)`: time-left estimate on cards (exact for audiobooks, own pace for ebooks)

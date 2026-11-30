@@ -44,6 +44,7 @@ import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
+import com.clementagil.somedayshelf.reader.common.VolumeKeyPaging
 import com.clementagil.somedayshelf.reader.readium.ReadiumNavigatorHost
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
@@ -184,6 +185,11 @@ private fun EpubNavigator(
     LaunchedEffect(navigator) {
         navigator?.currentLocator?.collect(onLocatorChanged)
     }
+    VolumeKeyPaging(
+        enabled = settings.volumeKeysTurnPages && navigator != null,
+        onPrevious = { navigator?.goBackward(animated = true) },
+        onNext = { navigator?.goForward(animated = true) },
+    )
     LaunchedEffect(navigator) {
         val nav = navigator ?: return@LaunchedEffect
         jumps.collect { jump ->

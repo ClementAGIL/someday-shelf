@@ -2,6 +2,7 @@ package com.clementagil.somedayshelf
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import com.clementagil.somedayshelf.data.LibraryRepository
 import com.clementagil.somedayshelf.data.SettingsRepository
+import com.clementagil.somedayshelf.reader.common.VolumeKeyHandler
+import com.clementagil.somedayshelf.reader.common.VolumeKeyHost
 import com.clementagil.somedayshelf.reader.readium.NavigatorRestorationFactory
 import com.clementagil.somedayshelf.reader.readium.removeRestoredNavigator
 import com.clementagil.somedayshelf.reminder.ReminderScheduler
@@ -29,7 +32,7 @@ import javax.inject.Inject
  * navigators are Fragments that need a FragmentActivity host.
  */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), VolumeKeyHost {
 
     @Inject lateinit var libraryRepository: LibraryRepository
 
@@ -60,6 +63,31 @@ class MainActivity : AppCompatActivity() {
                 SomedayShelfRoot()
             }
         }
+    }
+
+    /** Set by the reader on screen when the user enabled volume-key paging. */
+    private var volumeKeyHandler: VolumeKeyHandler? = null
+
+    override fun setVolumeKeyHandler(handler: VolumeKeyHandler) {
+        volumeKeyHandler = handler
+    }
+
+    override fun clearVolumeKeyHandler(handler: VolumeKeyHandler) {
+        if (volumeKeyHandler === handler) volumeKeyHandler = null
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val handler = volumeKeyHandler
+        val forward = when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_DOWN -> true
+            KeyEvent.KEYCODE_VOLUME_UP -> false
+            else -> null
+        }
+        if (handler == null || forward == null) return super.dispatchKeyEvent(event)
+        // One page per press: auto-repeat from a held key is ignored. Key-up is consumed too,
+        // so the system volume panel never shows.
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) handler.onVolumeKey(forward)
+        return true
     }
 
     override fun onNewIntent(intent: Intent) {

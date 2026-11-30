@@ -1,6 +1,7 @@
 package com.clementagil.somedayshelf.reader.common
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -22,6 +23,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -60,78 +62,101 @@ fun ReaderSettingsSheet(
     settings: ReaderSettings,
     onChange: (ReaderSettings) -> Unit,
     onDismiss: () -> Unit,
+    /** False for fixed-layout books (PDF, comics), which have no typography to adjust. */
+    reflowable: Boolean = true,
 ) {
     // Fully expanded: the page-theme row would otherwise sit below the fold.
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Section(R.string.reader_settings_font_size) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FilledTonalIconButton(
-                        onClick = { onChange(settings.copy(fontScale = (settings.fontScale - ReaderSettings.FONT_SCALE_STEP).coerceAtLeast(ReaderSettings.MIN_FONT_SCALE))) },
-                        enabled = settings.fontScale > ReaderSettings.MIN_FONT_SCALE,
-                    ) { Icon(Icons.Filled.Remove, stringResource(R.string.reader_settings_smaller)) }
+            if (reflowable) TypographySections(settings, onChange)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clickable { onChange(settings.copy(volumeKeysTurnPages = !settings.volumeKeysTurnPages)) }
+                    .semantics(mergeDescendants = true) {},
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.reader_settings_volume_keys), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        stringResource(R.string.reader_percent, (settings.fontScale * 100).roundToInt()),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.width(88.dp),
+                        stringResource(R.string.reader_settings_volume_keys_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FilledTonalIconButton(
-                        onClick = { onChange(settings.copy(fontScale = (settings.fontScale + ReaderSettings.FONT_SCALE_STEP).coerceAtMost(ReaderSettings.MAX_FONT_SCALE))) },
-                        enabled = settings.fontScale < ReaderSettings.MAX_FONT_SCALE,
-                    ) { Icon(Icons.Filled.Add, stringResource(R.string.reader_settings_larger)) }
                 }
+                Switch(checked = settings.volumeKeysTurnPages, onCheckedChange = null, modifier = Modifier.padding(start = 16.dp))
             }
-            Section(R.string.reader_settings_font) {
-                Chips(
-                    options = ReaderFont.entries,
-                    selected = settings.font,
-                    label = {
-                        when (it) {
-                            ReaderFont.ORIGINAL -> R.string.reader_settings_original
-                            ReaderFont.SERIF -> R.string.reader_settings_font_serif
-                            ReaderFont.SANS_SERIF -> R.string.reader_settings_font_sans
-                            ReaderFont.DYSLEXIC -> R.string.reader_settings_font_dyslexic
-                        }
-                    },
-                    onSelect = { onChange(settings.copy(font = it)) },
-                )
-            }
-            Section(R.string.reader_settings_line_spacing) {
-                Chips(
-                    options = listOf<Float?>(null) + ReaderSettings.LINE_SPACINGS,
-                    selected = settings.lineSpacing,
-                    label = {
-                        when (it) {
-                            null -> R.string.reader_settings_original
-                            ReaderSettings.LINE_SPACINGS[0] -> R.string.reader_settings_compact
-                            ReaderSettings.LINE_SPACINGS[1] -> R.string.reader_settings_normal
-                            else -> R.string.reader_settings_relaxed
-                        }
-                    },
-                    onSelect = { onChange(settings.copy(lineSpacing = it)) },
-                )
-            }
-            Section(R.string.reader_settings_margins) {
-                Chips(
-                    options = ReaderSettings.MARGINS,
-                    selected = settings.margins,
-                    label = {
-                        when (it) {
-                            ReaderSettings.MARGINS[0] -> R.string.reader_settings_narrow
-                            ReaderSettings.MARGINS[1] -> R.string.reader_settings_normal
-                            else -> R.string.reader_settings_wide
-                        }
-                    },
-                    onSelect = { onChange(settings.copy(margins = it)) },
-                )
-            }
-            Section(R.string.reader_settings_page) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    PageTheme.entries.forEach { theme ->
-                        PageThemeSwatch(theme, selected = theme == settings.pageTheme) { onChange(settings.copy(pageTheme = theme)) }
-                    }
+        }
+    }
+}
+
+@Composable
+private fun TypographySections(settings: ReaderSettings, onChange: (ReaderSettings) -> Unit) {
+    Section(R.string.reader_settings_font_size) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            FilledTonalIconButton(
+                onClick = { onChange(settings.copy(fontScale = (settings.fontScale - ReaderSettings.FONT_SCALE_STEP).coerceAtLeast(ReaderSettings.MIN_FONT_SCALE))) },
+                enabled = settings.fontScale > ReaderSettings.MIN_FONT_SCALE,
+            ) { Icon(Icons.Filled.Remove, stringResource(R.string.reader_settings_smaller)) }
+            Text(
+                stringResource(R.string.reader_percent, (settings.fontScale * 100).roundToInt()),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(88.dp),
+            )
+            FilledTonalIconButton(
+                onClick = { onChange(settings.copy(fontScale = (settings.fontScale + ReaderSettings.FONT_SCALE_STEP).coerceAtMost(ReaderSettings.MAX_FONT_SCALE))) },
+                enabled = settings.fontScale < ReaderSettings.MAX_FONT_SCALE,
+            ) { Icon(Icons.Filled.Add, stringResource(R.string.reader_settings_larger)) }
+        }
+    }
+    Section(R.string.reader_settings_font) {
+        Chips(
+            options = ReaderFont.entries,
+            selected = settings.font,
+            label = {
+                when (it) {
+                    ReaderFont.ORIGINAL -> R.string.reader_settings_original
+                    ReaderFont.SERIF -> R.string.reader_settings_font_serif
+                    ReaderFont.SANS_SERIF -> R.string.reader_settings_font_sans
+                    ReaderFont.DYSLEXIC -> R.string.reader_settings_font_dyslexic
                 }
+            },
+            onSelect = { onChange(settings.copy(font = it)) },
+        )
+    }
+    Section(R.string.reader_settings_line_spacing) {
+        Chips(
+            options = listOf<Float?>(null) + ReaderSettings.LINE_SPACINGS,
+            selected = settings.lineSpacing,
+            label = {
+                when (it) {
+                    null -> R.string.reader_settings_original
+                    ReaderSettings.LINE_SPACINGS[0] -> R.string.reader_settings_compact
+                    ReaderSettings.LINE_SPACINGS[1] -> R.string.reader_settings_normal
+                    else -> R.string.reader_settings_relaxed
+                }
+            },
+            onSelect = { onChange(settings.copy(lineSpacing = it)) },
+        )
+    }
+    Section(R.string.reader_settings_margins) {
+        Chips(
+            options = ReaderSettings.MARGINS,
+            selected = settings.margins,
+            label = {
+                when (it) {
+                    ReaderSettings.MARGINS[0] -> R.string.reader_settings_narrow
+                    ReaderSettings.MARGINS[1] -> R.string.reader_settings_normal
+                    else -> R.string.reader_settings_wide
+                }
+            },
+            onSelect = { onChange(settings.copy(margins = it)) },
+        )
+    }
+    Section(R.string.reader_settings_page) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            PageTheme.entries.forEach { theme ->
+                PageThemeSwatch(theme, selected = theme == settings.pageTheme) { onChange(settings.copy(pageTheme = theme)) }
             }
         }
     }

@@ -50,6 +50,7 @@ import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
+import com.clementagil.somedayshelf.reader.common.VolumeKeyPaging
 import com.clementagil.somedayshelf.reader.common.background
 import com.clementagil.somedayshelf.reader.common.foreground
 import kotlin.math.abs
@@ -125,6 +126,8 @@ private fun TxtReader(
                 pageStart = paginator.pageStartBefore(pageStart)
             }
         }
+
+        VolumeKeyPaging(settings.volumeKeysTurnPages, onPrevious = ::previous, onNext = ::next)
 
         var dragTotal by remember { mutableFloatStateOf(0f) }
         AnimatedContent(

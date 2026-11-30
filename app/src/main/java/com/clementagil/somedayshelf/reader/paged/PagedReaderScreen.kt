@@ -14,8 +14,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BrokenImage
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,32 +45,44 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
 import com.clementagil.somedayshelf.reader.common.KeepScreenOn
 import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
+import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
+import com.clementagil.somedayshelf.reader.common.VolumeKeyPaging
 
 /** Fixed-layout reader (PDF, comics): horizontal pager of zoomable page bitmaps. */
 @Composable
 fun PagedReaderDestination(viewModel: PagedReaderViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val settings by viewModel.readerSettings.collectAsStateWithLifecycle()
     when (val s = state) {
         PagedReaderState.Loading -> ReaderLoading()
         is PagedReaderState.Failed -> ReaderError(s.message, onBack)
         is PagedReaderState.Ready -> {
+            val readerSettings = settings ?: return ReaderLoading()
             LifecycleStartEffect(viewModel) {
                 viewModel.onReaderVisible()
                 onStopOrDispose { viewModel.onReaderHidden() }
             }
-            PagedReader(s, onBack, viewModel::onPageChanged)
+            PagedReader(s, readerSettings, onBack, viewModel::onPageChanged, viewModel::updateReaderSettings)
         }
     }
 }
 
 @Composable
-private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPageChanged: (Int) -> Unit) {
+private fun PagedReader(
+    state: PagedReaderState.Ready,
+    settings: ReaderSettings,
+    onBack: () -> Unit,
+    onPageChanged: (Int) -> Unit,
+    onSettingsChange: (ReaderSettings) -> Unit,
+) {
     var chromeVisible by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var zoomed by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(initialPage = state.initialPage) { state.source.pageCount }
     val scope = rememberCoroutineScope()
@@ -78,6 +92,13 @@ private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPag
     }
     ImmersiveMode(chromeVisible)
     KeepScreenOn(pagerState.settledPage)
+    VolumeKeyPaging(
+        enabled = settings.volumeKeysTurnPages,
+        onPrevious = { scope.launch { pagerState.animateScrollToPage((pagerState.currentPage - 1).coerceAtLeast(0)) } },
+        onNext = {
+            scope.launch { pagerState.animateScrollToPage((pagerState.currentPage + 1).coerceAtMost(state.source.pageCount - 1)) }
+        },
+    )
 
     Box(Modifier.fillMaxSize().background(Color(0xFF303030))) {
         HorizontalPager(
@@ -105,7 +126,15 @@ private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPag
             onSeek = { fraction ->
                 scope.launch { pagerState.scrollToPage((fraction * (state.source.pageCount - 1)).roundToInt()) }
             },
+            actions = {
+                IconButton(onClick = { showSettings = true }) {
+                    Icon(Icons.Outlined.Tune, stringResource(R.string.reader_settings))
+                }
+            },
         )
+    }
+    if (showSettings) {
+        ReaderSettingsSheet(settings = settings, onChange = onSettingsChange, onDismiss = { showSettings = false }, reflowable = false)
     }
 }
 

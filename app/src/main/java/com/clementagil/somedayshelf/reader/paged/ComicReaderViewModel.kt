@@ -7,6 +7,7 @@ import com.clementagil.somedayshelf.core.database.entity.BookEntity
 import com.clementagil.somedayshelf.core.di.ApplicationScope
 import com.clementagil.somedayshelf.core.di.IoDispatcher
 import com.clementagil.somedayshelf.data.ReadingProgressRepository
+import com.clementagil.somedayshelf.data.SettingsRepository
 import com.clementagil.somedayshelf.sessions.ReadingSessionTrackerFactory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -23,12 +24,13 @@ import javax.inject.Inject
 class ComicReaderViewModel @Inject constructor(
     savedState: SavedStateHandle,
     progressRepository: ReadingProgressRepository,
+    settingsRepository: SettingsRepository,
     sessionTrackerFactory: ReadingSessionTrackerFactory,
     private val assetRetriever: AssetRetriever,
     private val publicationOpener: PublicationOpener,
     @param:IoDispatcher private val io: CoroutineDispatcher,
     @ApplicationScope appScope: CoroutineScope,
-) : PagedReaderViewModel(savedState, progressRepository, sessionTrackerFactory, appScope) {
+) : PagedReaderViewModel(savedState, progressRepository, settingsRepository, sessionTrackerFactory, appScope) {
 
     override suspend fun openSource(book: BookEntity): PageSource {
         val url = book.fileUri.toUri().toAbsoluteUrl() ?: throw PageSourceException(R.string.reader_error_open)

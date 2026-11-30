@@ -79,6 +79,7 @@ class SettingsRepository @Inject constructor(
                 lineSpacing = prefs[Keys.READER_LINE_SPACING]?.takeIf { it in ReaderSettings.LINE_SPACINGS },
                 margins = prefs[Keys.READER_MARGINS]?.takeIf { it in ReaderSettings.MARGINS } ?: defaults.margins,
                 pageTheme = enumOrDefault(prefs[Keys.READER_PAGE_THEME], defaults.pageTheme),
+                volumeKeysTurnPages = prefs[Keys.READER_VOLUME_KEYS] ?: defaults.volumeKeysTurnPages,
             )
         }
         .distinctUntilChanged()
@@ -90,6 +91,7 @@ class SettingsRepository @Inject constructor(
         if (settings.lineSpacing == null) prefs.remove(Keys.READER_LINE_SPACING) else prefs[Keys.READER_LINE_SPACING] = settings.lineSpacing
         prefs[Keys.READER_MARGINS] = settings.margins
         prefs[Keys.READER_PAGE_THEME] = settings.pageTheme.name
+        prefs[Keys.READER_VOLUME_KEYS] = settings.volumeKeysTurnPages
     }
 
     /** Start (epoch day) of the most recent recap of [type] already shown; recaps are auto-shown once. */
@@ -138,6 +140,7 @@ class SettingsRepository @Inject constructor(
         val READER_LINE_SPACING = floatPreferencesKey("reader_line_spacing")
         val READER_MARGINS = floatPreferencesKey("reader_margins")
         val READER_PAGE_THEME = stringPreferencesKey("reader_page_theme")
+        val READER_VOLUME_KEYS = booleanPreferencesKey("reader_volume_keys")
     }
 
     private companion object {

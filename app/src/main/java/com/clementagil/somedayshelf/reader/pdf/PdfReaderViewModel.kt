@@ -8,6 +8,7 @@ import com.clementagil.somedayshelf.core.database.entity.BookEntity
 import com.clementagil.somedayshelf.core.di.ApplicationScope
 import com.clementagil.somedayshelf.core.di.IoDispatcher
 import com.clementagil.somedayshelf.data.ReadingProgressRepository
+import com.clementagil.somedayshelf.data.SettingsRepository
 import com.clementagil.somedayshelf.reader.paged.PageSource
 import com.clementagil.somedayshelf.reader.paged.PageSourceException
 import com.clementagil.somedayshelf.reader.paged.PagedReaderViewModel
@@ -26,10 +27,11 @@ class PdfReaderViewModel @Inject constructor(
     savedState: SavedStateHandle,
     @param:ApplicationContext private val context: Context,
     progressRepository: ReadingProgressRepository,
+    settingsRepository: SettingsRepository,
     sessionTrackerFactory: ReadingSessionTrackerFactory,
     @param:IoDispatcher private val io: CoroutineDispatcher,
     @ApplicationScope appScope: CoroutineScope,
-) : PagedReaderViewModel(savedState, progressRepository, sessionTrackerFactory, appScope) {
+) : PagedReaderViewModel(savedState, progressRepository, settingsRepository, sessionTrackerFactory, appScope) {
 
     override suspend fun openSource(book: BookEntity): PageSource = withContext(io) {
         try {
