@@ -29,6 +29,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.clementagil.somedayshelf.R
+import com.clementagil.somedayshelf.core.model.ReadingStatus
 import com.clementagil.somedayshelf.core.database.entity.AudiobookEntity
 import com.clementagil.somedayshelf.data.AudiobookRepository
 import com.clementagil.somedayshelf.ui.components.BookCover
@@ -69,7 +70,9 @@ class MiniPlayerViewModel @Inject constructor(
 @Composable
 fun MiniPlayer(onOpen: (audiobookId: Long) -> Unit, viewModel: MiniPlayerViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val current = state ?: return
+    // A book that is over (played to the end, or marked finished while paused) has nothing left to control.
+    val current = state?.takeUnless { it.playback.isEnded || (it.audiobook.status == ReadingStatus.FINISHED && !it.playback.isPlaying) }
+        ?: return
     val openLabel = stringResource(R.string.mini_player_open)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, tonalElevation = 2.dp) {
         Column {

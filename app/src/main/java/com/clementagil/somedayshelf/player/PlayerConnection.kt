@@ -35,6 +35,8 @@ data class PlaybackSnapshot(
     val durationMs: Long = 0,
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
+    /** The last track played to its end. */
+    val isEnded: Boolean = false,
     val speed: Float = 1f,
 )
 
@@ -106,6 +108,7 @@ class PlayerConnection @Inject constructor(
             durationMs = player.duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0) ?: 0,
             isPlaying = player.isPlaying,
             isBuffering = player.playbackState == Player.STATE_BUFFERING,
+            isEnded = player.playbackState == Player.STATE_ENDED,
             speed = player.playbackParameters.speed,
         )
         // Positions are not pushed by Media3: poll while playing.
@@ -129,9 +132,12 @@ class PlayerConnection @Inject constructor(
         if (playWhenReady) c.play()
     }
 
-    /** Prepares [audiobookId] only if nothing is loaded: opening a book never interrupts another one. */
+    /**
+     * Prepares [audiobookId] only if nothing is loaded or the loaded book has ended: opening a book
+     * never interrupts another one that is still in progress.
+     */
     fun loadIfIdle(audiobookId: Long) = withController { c ->
-        if (c.currentMediaItem == null) load(audiobookId)
+        if (c.currentMediaItem == null || c.playbackState == Player.STATE_ENDED) load(audiobookId)
     }
 
     fun playPause() = withController { c ->
