@@ -28,6 +28,8 @@ data class LibraryUiState(
     val sort: LibrarySort = LibrarySort.LAST_OPENED,
     val isScanning: Boolean = false,
     val streakDays: Int = 0,
+    /** The in-progress book or audiobook touched most recently: one tap to resume it. */
+    val continueItem: LibraryItem? = null,
     val isLoaded: Boolean = false,
 ) {
     val isLibraryEmpty: Boolean get() = isLoaded && shelves.values.all { it.isEmpty() }
@@ -64,6 +66,9 @@ class LibraryViewModel @Inject constructor(
             sort = prefs.librarySort,
             isScanning = scanning,
             streakDays = progress.currentStreakDays,
+            continueItem = all
+                .filter { it.status == ReadingStatus.READING && !it.isMissing && it.lastActivityAt != null }
+                .maxByOrNull { it.lastActivityAt ?: Long.MIN_VALUE },
             isLoaded = true,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())

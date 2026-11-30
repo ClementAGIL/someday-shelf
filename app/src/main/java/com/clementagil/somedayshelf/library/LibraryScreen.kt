@@ -32,7 +32,12 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -255,6 +260,12 @@ private fun ShelvesGrid(
         verticalArrangement = Arrangement.spacedBy(if (isGrid) 16.dp else 4.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
+        val resume = state.continueItem
+        if (state.filter == null && resume != null) {
+            item(key = "continue", span = { GridItemSpan(maxLineSpan) }) {
+                ContinueCard(resume, onOpen = { onOpen(resume) })
+            }
+        }
         shelves.forEach { (status, items) ->
             if (items.isEmpty()) return@forEach
             // Section headers are only useful when several shelves are shown.
@@ -272,6 +283,48 @@ private fun ShelvesGrid(
                     .combinedClickable(onClick = { onOpen(item) }, onLongClick = { onLongPress(item) })
                     .alpha(if (item.isMissing) 0.45f else 1f)
                 if (isGrid) GridCard(item, modifier) else ListRow(item, modifier)
+            }
+        }
+    }
+}
+
+/** Hero card for the most recent book in progress. */
+@Composable
+private fun ContinueCard(item: LibraryItem, onOpen: () -> Unit) {
+    val isAudio = item is LibraryItem.Audio
+    val percent = (item.progress * 100).roundToInt()
+    Card(
+        onClick = onOpen,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            BookCover(item.title, item.coverPath, Modifier.width(56.dp).aspectRatio(2f / 3f))
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                Text(
+                    stringResource(if (isAudio) R.string.library_continue_listening else R.string.library_continue_reading),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                LinearProgressIndicator(
+                    progress = { item.progress },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(4.dp),
+                    // The default track disappears on the secondary container colour.
+                    trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.15f),
+                    drawStopIndicator = {},
+                )
+                Text(
+                    stringResource(R.string.library_percent, percent),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            FilledIconButton(onClick = onOpen) {
+                Icon(
+                    if (isAudio) Icons.Filled.PlayArrow else Icons.AutoMirrored.Filled.MenuBook,
+                    contentDescription = stringResource(R.string.library_continue_action, item.title),
+                )
             }
         }
     }
