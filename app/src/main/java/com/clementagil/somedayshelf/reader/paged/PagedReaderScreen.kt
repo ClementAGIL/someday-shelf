@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
+import com.clementagil.somedayshelf.reader.common.KeepScreenOn
 import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
@@ -76,6 +77,7 @@ private fun PagedReader(state: PagedReaderState.Ready, onBack: () -> Unit, onPag
         snapshotFlow { pagerState.settledPage }.collect(onPageChanged)
     }
     ImmersiveMode(chromeVisible)
+    KeepScreenOn(pagerState.settledPage)
 
     Box(Modifier.fillMaxSize().background(Color(0xFF303030))) {
         HorizontalPager(

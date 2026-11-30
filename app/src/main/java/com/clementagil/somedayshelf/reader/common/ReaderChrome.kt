@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +48,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.clementagil.somedayshelf.R
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
@@ -66,6 +68,26 @@ fun ImmersiveMode(chromeVisible: Boolean) {
         onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
+
+/**
+ * Keeps the screen awake while reading. [lastPageTurn] changes on every page turn; after
+ * [KEEP_SCREEN_ON_MS] without one, the normal screen timeout applies again so a book left open
+ * doesn't drain the battery.
+ */
+@Composable
+fun KeepScreenOn(lastPageTurn: Any?) {
+    val view = LocalView.current
+    LaunchedEffect(view, lastPageTurn) {
+        view.keepScreenOn = true
+        delay(KEEP_SCREEN_ON_MS)
+        view.keepScreenOn = false
+    }
+    DisposableEffect(view) {
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+private const val KEEP_SCREEN_ON_MS = 10 * 60_000L
 
 /** Overlay chrome shared by all readers: top bar with title/actions, bottom bar with position. */
 @OptIn(ExperimentalMaterial3Api::class)

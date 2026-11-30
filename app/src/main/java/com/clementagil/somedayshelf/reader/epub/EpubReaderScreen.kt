@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
+import com.clementagil.somedayshelf.reader.common.KeepScreenOn
 import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.core.model.ReaderSettings
@@ -72,6 +73,7 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
                 onStopOrDispose { viewModel.onReaderHidden() }
             }
             ImmersiveMode(chromeVisible)
+            KeepScreenOn(position)
             Box(Modifier.fillMaxSize()) {
                 EpubNavigator(
                     state = s,

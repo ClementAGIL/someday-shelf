@@ -45,6 +45,7 @@ import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.model.ReaderFont
 import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.reader.common.ImmersiveMode
+import com.clementagil.somedayshelf.reader.common.KeepScreenOn
 import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
@@ -94,6 +95,7 @@ private fun TxtReader(
     val measurer = rememberTextMeasurer(cacheSize = 0)
 
     ImmersiveMode(chromeVisible)
+    KeepScreenOn(pageStart)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(settings.pageTheme.background())) {
         val density = LocalDensity.current
