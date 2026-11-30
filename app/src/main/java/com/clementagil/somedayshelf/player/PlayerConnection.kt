@@ -126,6 +126,8 @@ class PlayerConnection @Inject constructor(
     fun load(audiobookId: Long, playWhenReady: Boolean = false) = withController { c ->
         val current = c.currentMediaItem?.mediaId?.let(MediaIds::audiobookIdOf)
         if (current != audiobookId) {
+            // An ended book keeps playWhenReady: without this, the next book would start on its own.
+            if (!playWhenReady) c.pause()
             c.setMediaItem(MediaItem.Builder().setMediaId(MediaIds.audiobook(audiobookId)).build())
             c.prepare()
         }

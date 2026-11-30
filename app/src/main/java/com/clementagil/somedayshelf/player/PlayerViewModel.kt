@@ -24,6 +24,9 @@ data class PlayerUiState(
     val playback: PlaybackSnapshot = PlaybackSnapshot(),
     val isLoaded: Boolean = false,
 ) {
+    /** This book is the one loaded in the player; otherwise only Play (which loads it) applies. */
+    val isCurrent: Boolean get() = playback.audiobookId != null
+
     val isUnavailable: Boolean get() = isLoaded && (audiobook == null || audiobook.isMissing || tracks.isEmpty())
 
     /** Total time listened, across tracks. */
@@ -36,7 +39,7 @@ data class PlayerUiState(
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     savedState: SavedStateHandle,
-    repository: AudiobookRepository,
+    private val repository: AudiobookRepository,
     private val connection: PlayerConnection,
     private val sleepTimer: SleepTimer,
 ) : ViewModel() {
@@ -80,17 +83,34 @@ class PlayerViewModel @Inject constructor(
         else connection.playPause()
     }
 
-    fun seekBack() = connection.seekBack()
+    // Transport controls act on the loaded book only: on this screen they must never move another
+    // audiobook that happens to be loaded (that once played a different book to its end).
+    private val isCurrent: Boolean get() = connection.state.value.audiobookId == audiobookId
 
-    fun seekForward() = connection.seekForward()
+    fun seekBack() { if (isCurrent) connection.seekBack() }
 
-    fun previousTrack() = connection.previousTrack()
+    fun seekForward() { if (isCurrent) connection.seekForward() }
 
-    fun nextTrack() = connection.nextTrack()
+    fun previousTrack() { if (isCurrent) connection.previousTrack() }
 
-    fun seekTo(positionMs: Long) = connection.seekTo(positionMs)
+    fun nextTrack() { if (isCurrent) connection.nextTrack() }
 
-    fun selectTrack(index: Int) = connection.selectTrack(index)
+    fun seekTo(positionMs: Long) { if (isCurrent) connection.seekTo(positionMs) }
 
-    fun setSpeed(speed: Float) = connection.setSpeed(speed.coerceIn(AudiobookPlaylistBuilder.MIN_SPEED, AudiobookPlaylistBuilder.MAX_SPEED))
+    fun setSpeed(speed: Float) {
+        if (isCurrent) connection.setSpeed(speed.coerceIn(AudiobookPlaylistBuilder.MIN_SPEED, AudiobookPlaylistBuilder.MAX_SPEED))
+    }
+
+    /** Picking a chapter of a book that isn't loaded makes it the saved position, then plays the book from there. */
+    fun selectTrack(index: Int) {
+        if (isCurrent) {
+            connection.selectTrack(index)
+            return
+        }
+        viewModelScope.launch {
+            val speed = repository.progress(audiobookId)?.playbackSpeed ?: 1f
+            repository.saveProgress(audiobookId, index, positionMs = 0, speed = speed)
+            connection.load(audiobookId, playWhenReady = true)
+        }
+    }
 }

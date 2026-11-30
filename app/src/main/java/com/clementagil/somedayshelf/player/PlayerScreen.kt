@@ -132,8 +132,8 @@ private fun PlayerScreen(state: PlayerUiState, sleepTimer: SleepTimerState, view
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = viewModel::previousTrack) { Icon(Icons.Filled.SkipPrevious, stringResource(R.string.player_previous_chapter)) }
-                IconButton(onClick = viewModel::seekBack) { Icon(Icons.Filled.Replay30, stringResource(R.string.player_back_30)) }
+                IconButton(onClick = viewModel::previousTrack, enabled = state.isCurrent) { Icon(Icons.Filled.SkipPrevious, stringResource(R.string.player_previous_chapter)) }
+                IconButton(onClick = viewModel::seekBack, enabled = state.isCurrent) { Icon(Icons.Filled.Replay30, stringResource(R.string.player_back_30)) }
                 FilledIconButton(
                     onClick = viewModel::playPause,
                     modifier = Modifier.size(72.dp),
@@ -145,8 +145,8 @@ private fun PlayerScreen(state: PlayerUiState, sleepTimer: SleepTimerState, view
                         modifier = Modifier.size(40.dp),
                     )
                 }
-                IconButton(onClick = viewModel::seekForward) { Icon(Icons.Filled.Forward30, stringResource(R.string.player_forward_30)) }
-                IconButton(onClick = viewModel::nextTrack) { Icon(Icons.Filled.SkipNext, stringResource(R.string.player_next_chapter)) }
+                IconButton(onClick = viewModel::seekForward, enabled = state.isCurrent) { Icon(Icons.Filled.Forward30, stringResource(R.string.player_forward_30)) }
+                IconButton(onClick = viewModel::nextTrack, enabled = state.isCurrent) { Icon(Icons.Filled.SkipNext, stringResource(R.string.player_next_chapter)) }
             }
 
             Row(
@@ -156,6 +156,7 @@ private fun PlayerScreen(state: PlayerUiState, sleepTimer: SleepTimerState, view
             ) {
                 AssistChip(
                     onClick = { showSpeed = true },
+                    enabled = state.isCurrent,
                     label = { Text(formatSpeed(playback.speed)) },
                     leadingIcon = { Icon(Icons.Outlined.Speed, contentDescription = stringResource(R.string.player_speed)) },
                 )
