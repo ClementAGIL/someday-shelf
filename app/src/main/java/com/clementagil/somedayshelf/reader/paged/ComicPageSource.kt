@@ -56,11 +56,16 @@ class ComicPageSource(
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
         while (bounds.outWidth / (sample * 2) >= targetWidth) sample *= 2
+        // Very tall strips ("webtoons") would still be huge at that width: cap the pixel count too.
+        while (bounds.outWidth.toLong() / sample * (bounds.outHeight.toLong() / sample) > MAX_PIXELS) sample *= 2
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
     private companion object {
         const val MAX_WIDTH_PX = 2048
+
+        /** ~32 MB as ARGB_8888. */
+        const val MAX_PIXELS = 8L * 1024 * 1024
 
         fun cacheBytes(): Int = (Runtime.getRuntime().maxMemory() / 8).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }

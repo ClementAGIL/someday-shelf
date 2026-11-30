@@ -43,7 +43,12 @@ class PdfPageRenderer(
         return withContext(dispatcher) {
             if (closed) return@withContext null
             renderer.openPage(index).use { page ->
-                val height = (width.toLong() * page.height / page.width).toInt().coerceIn(1, width * 4)
+                // A corrupt page may report a zero size: render it square rather than divide by zero.
+                val height = if (page.width <= 0 || page.height <= 0) {
+                    width
+                } else {
+                    (width.toLong() * page.height / page.width).toInt().coerceIn(1, width * 4)
+                }
                 createBitmap(width, height).also { bitmap ->
                     bitmap.eraseColor(Color.WHITE) // PDF pages are transparent by default
                     page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
