@@ -24,6 +24,10 @@ data class LibraryUiState(
     val shelves: Map<ReadingStatus, List<LibraryItem>> = emptyMap(),
     /** Null shows every shelf. */
     val filter: ReadingStatus? = null,
+    /** Title/author search; shelves only hold matching items while it is not blank. */
+    val query: String = "",
+    /** Items in the library regardless of the search. */
+    val totalItems: Int = 0,
     val viewMode: LibraryViewMode = LibraryViewMode.GRID,
     val sort: LibrarySort = LibrarySort.LAST_OPENED,
     val isScanning: Boolean = false,
@@ -32,7 +36,8 @@ data class LibraryUiState(
     val continueItem: LibraryItem? = null,
     val isLoaded: Boolean = false,
 ) {
-    val isLibraryEmpty: Boolean get() = isLoaded && shelves.values.all { it.isEmpty() }
+    val isLibraryEmpty: Boolean get() = isLoaded && totalItems == 0
+    val isSearching: Boolean get() = query.isNotBlank()
     val visibleShelves: List<ReadingStatus> get() = if (filter == null) SHELF_ORDER else listOf(filter)
 }
 
@@ -45,6 +50,7 @@ class LibraryViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val filter = savedState.getStateFlow<String?>(KEY_FILTER, null)
+    private val query = savedState.getStateFlow(KEY_QUERY, "")
 
     private val items = combine(repository.books, repository.audiobooks, repository.audiobookListened) { books, audiobooks, listened ->
         val listenedById = listened.associate { it.audiobookId to it.listenedMs }
@@ -54,14 +60,17 @@ class LibraryViewModel @Inject constructor(
     val uiState: StateFlow<LibraryUiState> = combine(
         items,
         settings.settings,
-        filter,
+        combine(filter, query, ::Pair),
         repository.isScanning,
         gamification.progress,
-    ) { all, prefs, filterName, scanning, progress ->
-        val sorted = all.sortedFor(prefs.librarySort)
+    ) { all, prefs, (filterName, search), scanning, progress ->
+        val searchKey = search.trim().searchKey()
+        val sorted = all.filter { it.matches(searchKey) }.sortedFor(prefs.librarySort)
         LibraryUiState(
             shelves = SHELF_ORDER.associateWith { status -> sorted.filter { it.status == status } },
             filter = ReadingStatus.entries.firstOrNull { it.name == filterName },
+            query = search,
+            totalItems = all.size,
             viewMode = prefs.libraryViewMode,
             sort = prefs.librarySort,
             isScanning = scanning,
@@ -75,6 +84,10 @@ class LibraryViewModel @Inject constructor(
 
     fun setFilter(status: ReadingStatus?) {
         savedState[KEY_FILTER] = status?.name
+    }
+
+    fun setQuery(text: String) {
+        savedState[KEY_QUERY] = text.take(MAX_QUERY_LENGTH)
     }
 
     fun toggleViewMode() {
@@ -106,5 +119,7 @@ class LibraryViewModel @Inject constructor(
 
     private companion object {
         const val KEY_FILTER = "filter"
+        const val KEY_QUERY = "query"
+        const val MAX_QUERY_LENGTH = 100
     }
 }

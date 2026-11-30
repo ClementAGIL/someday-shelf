@@ -4,6 +4,7 @@ import com.clementagil.somedayshelf.core.database.entity.AudiobookEntity
 import com.clementagil.somedayshelf.core.database.entity.BookEntity
 import com.clementagil.somedayshelf.core.model.LibrarySort
 import com.clementagil.somedayshelf.core.model.ReadingStatus
+import java.text.Normalizer
 
 /** A shelf entry: an ebook or an audiobook, flattened for display. */
 sealed interface LibraryItem {
@@ -45,6 +46,19 @@ sealed interface LibraryItem {
         override val dateAdded get() = audiobook.dateAdded
         override val isMissing get() = audiobook.isMissing
     }
+}
+
+/** Lowercase without accents, so "eloise" finds "Éloïse". */
+fun String.searchKey(): String =
+    Normalizer.normalize(this, Normalizer.Form.NFD).replace(COMBINING_MARKS, "").lowercase()
+
+private val COMBINING_MARKS = Regex("\\p{Mn}+")
+
+/** True when every word of [query] (already a [searchKey]) appears in the title or the author. */
+fun LibraryItem.matches(query: String): Boolean {
+    if (query.isBlank()) return true
+    val haystack = "$title ${author.orEmpty()}".searchKey()
+    return query.split(' ').filter { it.isNotEmpty() }.all { it in haystack }
 }
 
 private val titleOrder = compareBy<LibraryItem, String>(String.CASE_INSENSITIVE_ORDER) { it.title }

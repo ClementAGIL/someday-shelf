@@ -237,7 +237,7 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 - [x] 25. `feat(reader)`: keep the screen on while reading (released after 10 min without a page turn)
 - [x] 26. `feat(reader)`: volume keys turn pages (opt-in, every reader)
 - [x] 27. `feat(reader)`: in-reader brightness slider (window-only, "system" by default)
-- [ ] 28. `feat(library)`: search the library by title/author
+- [x] 28. `feat(library)`: search the library by title/author
 - [ ] 29. `feat(library)`: time-left estimate on cards (exact for audiobooks, own pace for ebooks)
 - [ ] 30. `feat(player)`: smart rewind on resume after a pause (opt-in setting)
 - [ ] 31. `feat(gamification)`: celebration animations (badge unlock, finished book closing onto the shelf)

@@ -1,5 +1,6 @@
 package com.clementagil.somedayshelf.library
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -16,6 +17,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -32,6 +35,8 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.HourglassEmpty
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -47,6 +52,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -54,6 +60,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,11 +69,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,6 +114,7 @@ fun LibraryDestination(
         onFilter = viewModel::setFilter,
         onToggleView = viewModel::toggleViewMode,
         onSort = viewModel::setSort,
+        onQuery = viewModel::setQuery,
         // Missing files cannot be opened: their actions sheet explains why and offers removal.
         onOpen = { item -> if (item.isMissing || !canOpen(item)) selected = item else onOpen(item) },
         onLongPress = { selected = it },
@@ -131,9 +144,17 @@ private fun LibraryScreen(
     onFilter: (ReadingStatus?) -> Unit,
     onToggleView: () -> Unit,
     onSort: (LibrarySort) -> Unit,
+    onQuery: (String) -> Unit,
     onOpen: (LibraryItem) -> Unit,
     onLongPress: (LibraryItem) -> Unit,
 ) {
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val showSearch = searchOpen || state.isSearching
+    fun closeSearch() {
+        onQuery("")
+        searchOpen = false
+    }
+    BackHandler(enabled = showSearch) { closeSearch() }
     val streakDescription = pluralStringResource(R.plurals.library_streak, state.streakDays, state.streakDays)
     Scaffold(
         topBar = {
@@ -148,6 +169,11 @@ private fun LibraryScreen(
                                 .padding(end = 8.dp)
                                 .semantics { contentDescription = streakDescription },
                         )
+                    }
+                    if (!showSearch && !state.isLibraryEmpty) {
+                        IconButton(onClick = { searchOpen = true }) {
+                            Icon(Icons.Outlined.Search, stringResource(R.string.library_search))
+                        }
                     }
                     SortMenu(state.sort, onSort)
                     IconButton(onClick = onToggleView) {
@@ -170,12 +196,37 @@ private fun LibraryScreen(
                 !state.isLoaded -> Unit
                 state.isLibraryEmpty -> EmptyLibrary(onManageFolders)
                 else -> {
+                    if (showSearch) SearchField(state.query, onQuery, onClose = ::closeSearch)
                     FilterRow(state, onFilter)
                     ShelvesGrid(state, onOpen, onLongPress)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SearchField(query: String, onQuery: (String) -> Unit, onClose: () -> Unit) {
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    // Opening the search puts the cursor in the field (and brings up the keyboard).
+    LaunchedEffect(Unit) { if (query.isEmpty()) focusRequester.requestFocus() }
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQuery,
+        placeholder = { Text(stringResource(R.string.library_search_hint)) },
+        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+        trailingIcon = {
+            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(R.string.library_search_close)) }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+            .focusRequester(focusRequester),
+    )
 }
 
 @Composable
@@ -246,7 +297,8 @@ private fun ShelvesGrid(
     if (shelves.all { it.second.isEmpty() }) {
         Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
-                stringResource(R.string.library_shelf_empty),
+                if (state.isSearching) stringResource(R.string.library_search_empty, state.query.trim())
+                else stringResource(R.string.library_shelf_empty),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -261,7 +313,7 @@ private fun ShelvesGrid(
         modifier = Modifier.fillMaxSize(),
     ) {
         val resume = state.continueItem
-        if (state.filter == null && resume != null) {
+        if (state.filter == null && !state.isSearching && resume != null) {
             item(key = "continue", span = { GridItemSpan(maxLineSpan) }) {
                 ContinueCard(resume, onOpen = { onOpen(resume) })
             }
