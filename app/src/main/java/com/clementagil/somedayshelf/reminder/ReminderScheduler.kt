@@ -48,7 +48,12 @@ fun scheduledOccurrence(now: ZonedDateTime, minuteOfDay: Int): ZonedDateTime {
 class ReminderScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
-    fun reschedule(settings: AppSettings, now: ZonedDateTime = ZonedDateTime.now()) {
+    /**
+     * @param fromRunningWorker true when the reminder worker re-arms itself. The next run is then
+     * appended after the running one: replacing the unique work would cancel the worker that is
+     * calling this. Settings changes keep replacing, which is what drops an outdated pending reminder.
+     */
+    fun reschedule(settings: AppSettings, now: ZonedDateTime = ZonedDateTime.now(), fromRunningWorker: Boolean = false) {
         val workManager = WorkManager.getInstance(context)
         val next = if (settings.reminderEnabled) {
             nextReminderTime(now, settings.reminderMinuteOfDay, settings.reminderDays)
@@ -56,13 +61,14 @@ class ReminderScheduler @Inject constructor(
             null
         }
         if (next == null) {
-            workManager.cancelUniqueWork(ReminderWorker.UNIQUE_NAME)
+            // From the worker there is nothing else pending: cancelling would only cancel itself.
+            if (!fromRunningWorker) workManager.cancelUniqueWork(ReminderWorker.UNIQUE_NAME)
             return
         }
         val delayMs = Duration.between(now, next).toMillis().coerceAtLeast(0)
         workManager.enqueueUniqueWork(
             ReminderWorker.UNIQUE_NAME,
-            ExistingWorkPolicy.REPLACE,
+            if (fromRunningWorker) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<ReminderWorker>()
                 .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
                 .addTag(ReminderWorker.UNIQUE_NAME)

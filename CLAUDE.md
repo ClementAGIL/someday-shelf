@@ -136,7 +136,7 @@ ui/            theme, shared components (covers, charts, durations), navigation 
    persisted through `autoStoreLocales` (API < 33) or the system (API 33+). The spec says to also store it in DataStore,
    but we deliberately don't: a second copy would drift as soon as the user changes the per-app language in system settings.
 5. **Reminder**: WorkManager, approximate timing (user decision). It's implemented as a self-rescheduling
-   `OneTimeWorkRequest` with `initialDelay` set to the next enabled day/time (unique work, `REPLACE` on settings change),
+   `OneTimeWorkRequest` with `initialDelay` set to the next enabled day/time (unique work: `REPLACE` on settings change; the running worker appends its successor with `APPEND_OR_REPLACE`, since replacing would cancel itself),
    because periodic work can't be anchored to a clock time. On fire it checks the enabled days and smart suppression (the user already read today),
    picks the copy from the phrase pool, and reschedules itself. `POST_NOTIFICATIONS` is requested when the reminder is enabled (API 33+).
    A reminder more than 2 h off its scheduled time (phone off, Doze) is skipped. It's rescheduled on settings changes, at app start and after every run.

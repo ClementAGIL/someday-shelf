@@ -52,7 +52,7 @@ class ReminderWorker @AssistedInject constructor(
             }
         } finally {
             // Always keep the chain alive, even if posting failed.
-            scheduler.reschedule(settings, now.plusMinutes(1))
+            scheduler.reschedule(settings, now.plusMinutes(1), fromRunningWorker = true)
         }
         return Result.success()
     }
