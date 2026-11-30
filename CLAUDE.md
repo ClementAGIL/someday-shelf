@@ -112,7 +112,8 @@ phrases/       phrase pools + RecapPhraseSelector (reminder & recap)
 stats/         StatsCalculator + stats UI
 recap/         RecapCalculator, repository, recap UI + history
 gamification/  GamificationEngine/Repository, badges, profile, bookshelf (Shelf tab)
-ui/            theme, shared components (covers, charts, durations), navigation (routes, deep links, root)
+ui/            theme (brand colours), shared components (covers, charts, durations), navigation (routes, deep links, root),
+               splash/ (animated launch splash)
 ```
 
 ### Decisions and deviations from SPEC.md
@@ -274,5 +275,14 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 - [x] 38. `feat(brand)`: cobalt launcher icon (adaptive + themed + notification)
 - [x] 39. `feat(theme)`: cobalt / sunflower / cream colour scheme
 - [x] 40. `feat(splash)`: animated "Shelf build, tossed badge" splash
+
+### Global code review (fixes)
+- [x] 41. `fix(progress)`: a book reopened at its end (or an audiobook saved at its end) no longer re-finishes itself
+- [x] 42. `fix(library)`: a new book's metadata is extracted before its row is inserted (no file-name titles after a cancelled scan)
+- [x] 43. `fix(reader)`: zero-size PDF pages and very tall comic pages can't crash or exhaust memory
+- [x] 44. `fix(reminder)`: a late-evening reminder delivered after midnight is no longer dropped
+- [x] 45. `fix(reminder)`: the reminder worker appends its successor instead of cancelling itself
+- Known minor points left as is: the Stats "previous period" arrow refreshes only on a period change; a scan cancelled right
+  after inserting a new book can lose that book's cover (never its title); `DeepLinks` is a hand-made global object.
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.
