@@ -224,9 +224,20 @@
     <!-- Bookshelf -->
     <string name="bookshelf_title">Étagère des livres terminés · %1$d</string>
     <string name="bookshelf_empty">Terminez un livre et sa tranche apparaîtra ici.</string>
-    <string name="bookshelf_hint">Touchez une tranche pour voir le livre.</string>
-    <string name="bookshelf_selected">%1$s · %2$s · terminé le %3$s</string>
-    <string name="bookshelf_selected_no_author">%1$s · terminé le %2$s</string>
+    <string name="bookshelf_hint">Touchez une tranche pour découvrir l’histoire de ce livre.</string>
+    <string name="book_stats_dates">Commencé le %1$s · terminé le %2$s</string>
+    <string name="book_stats_finished_on">Terminé le %1$s</string>
+    <string name="book_stats_length">Longueur</string>
+    <string name="book_stats_span">Du début à la fin</string>
+    <string name="book_stats_time_reading">Temps de lecture</string>
+    <string name="book_stats_time_listening">Temps d’écoute</string>
+    <string name="book_stats_sessions">Séances</string>
+    <string name="book_stats_average_session">Séance moyenne</string>
+    <string name="book_stats_longest_session">Plus longue séance</string>
+    <string name="book_stats_active_days">Jours où vous l’avez ouvert</string>
+    <string name="book_stats_speed">Rythme de lecture</string>
+    <string name="book_stats_pages_per_hour">%1$d pages / h</string>
+    <string name="book_stats_no_sessions">Aucune séance de lecture ou d’écoute n’a été enregistrée pour ce livre (il a sans doute été marqué terminé à la main).</string>
 
     <!-- Library -->
     <string name="library_empty">Votre étagère est vide. Ajoutez un dossier contenant vos livres numériques et livres audio.</string>

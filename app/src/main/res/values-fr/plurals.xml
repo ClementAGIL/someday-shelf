@@ -41,4 +41,14 @@
         <item quantity="many">🏅 %d nouveaux badges débloqués</item>
         <item quantity="other">🏅 %d nouveaux badges débloqués</item>
     </plurals>
+    <plurals name="book_stats_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="many">%d pages</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="book_stats_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
 </resources>

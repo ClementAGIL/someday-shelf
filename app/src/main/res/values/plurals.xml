@@ -32,4 +32,12 @@
         <item quantity="one">🏅 %d new badge unlocked</item>
         <item quantity="other">🏅 %d new badges unlocked</item>
     </plurals>
+    <plurals name="book_stats_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="book_stats_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
 </resources>

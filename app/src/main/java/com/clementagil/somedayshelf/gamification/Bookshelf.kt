@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -23,7 +20,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,15 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.ui.components.bindingColorFor
-import java.time.Instant
 import kotlin.math.ln
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** A finished book or audiobook as it stands on the shelf. */
 data class Spine(
     val key: String,
+    /** Book or audiobook id, depending on [isAudio]. */
+    val id: Long,
     val title: String,
     val author: String?,
     val finishedAt: Long,
@@ -91,11 +85,9 @@ private data class PlacedSpine(val spine: Spine, val rect: Rect)
  * Heights vary deterministically per title so the shelf looks hand-filled but stays stable.
  */
 @Composable
-fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
+fun Bookshelf(spines: List<Spine>, selectedKey: String?, onSelect: (Spine) -> Unit, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val locale = LocalConfiguration.current.locales[0]
-    var selected by remember { mutableStateOf<Spine?>(null) }
     val description = pluralStringResource(R.plurals.bookshelf_description, spines.size, spines.size)
 
     Column(modifier) {
@@ -128,7 +120,7 @@ fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
                     .height(SHELF_HEIGHT * rows)
                     .semantics { contentDescription = description }
                     .pointerInput(placed) {
-                        detectTapGestures { tap -> selected = placed.firstOrNull { it.rect.contains(tap) }?.spine }
+                        detectTapGestures { tap -> placed.firstOrNull { it.rect.contains(tap) }?.let { onSelect(it.spine) } }
                     },
             ) {
                 val shelf = SHELF_HEIGHT.toPx()
@@ -145,7 +137,7 @@ fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
                     val band = 2.dp.toPx()
                     drawRect(SPINE_TEXT.copy(alpha = 0.6f), Offset(rect.left, rect.top + 8.dp.toPx()), Size(rect.width, band))
                     drawRect(SPINE_TEXT.copy(alpha = 0.6f), Offset(rect.left, rect.bottom - 10.dp.toPx()), Size(rect.width, band))
-                    if (spine == selected) drawRect(Color.White.copy(alpha = 0.25f), rect.topLeft, rect.size)
+                    if (spine.key == selectedKey) drawRect(Color.White.copy(alpha = 0.25f), rect.topLeft, rect.size)
                     // Audiobooks carry a small "play" medallion near the top; their title sits below it.
                     val textCenter = if (spine.isAudio) {
                         drawAudioBadge(rect, color)
@@ -165,18 +157,8 @@ fun Bookshelf(spines: List<Spine>, modifier: Modifier = Modifier) {
                 }
             }
         }
-        val current = selected
         Text(
-            when {
-                spines.isEmpty() -> stringResource(R.string.bookshelf_empty)
-                current == null -> stringResource(R.string.bookshelf_hint)
-                else -> {
-                    val date = Instant.ofEpochMilli(current.finishedAt).atZone(ZoneId.systemDefault()).toLocalDate()
-                        .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
-                    current.author?.let { stringResource(R.string.bookshelf_selected, current.title, it, date) }
-                        ?: stringResource(R.string.bookshelf_selected_no_author, current.title, date)
-                }
-            },
+            stringResource(if (spines.isEmpty()) R.string.bookshelf_empty else R.string.bookshelf_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),

@@ -45,6 +45,12 @@ interface ReadingSessionDao {
     )
     fun observeBookPaces(): Flow<List<BookPace>>
 
+    @Query("SELECT * FROM reading_session WHERE bookId = :bookId ORDER BY startedAt")
+    suspend fun getForBook(bookId: Long): List<ReadingSessionEntity>
+
+    @Query("SELECT * FROM reading_session WHERE audiobookId = :audiobookId ORDER BY startedAt")
+    suspend fun getForAudiobook(audiobookId: Long): List<ReadingSessionEntity>
+
     @Query("SELECT MIN(startedAt) FROM reading_session")
     suspend fun firstSessionStart(): Long?
 

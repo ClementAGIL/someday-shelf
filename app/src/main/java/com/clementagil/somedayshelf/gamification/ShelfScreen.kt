@@ -43,7 +43,14 @@ import androidx.lifecycle.viewModelScope
 import com.clementagil.somedayshelf.R
 import com.clementagil.somedayshelf.core.database.entity.UserProgressEntity
 import com.clementagil.somedayshelf.core.model.ReadingStatus
+import com.clementagil.somedayshelf.core.database.dao.ReadingSessionDao
+import com.clementagil.somedayshelf.core.database.entity.ReadingSessionEntity
 import com.clementagil.somedayshelf.data.LibraryRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.time.ZoneId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,7 +61,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ShelfViewModel @Inject constructor(
     gamification: GamificationRepository,
-    library: LibraryRepository,
+    private val library: LibraryRepository,
+    private val sessionDao: ReadingSessionDao,
 ) : ViewModel() {
 
     /** Finished books and audiobooks in finishing order, sized by pages or listening hours. */
@@ -62,6 +70,7 @@ class ShelfViewModel @Inject constructor(
         val ebookSpines = books.filter { it.status == ReadingStatus.FINISHED }.map { book ->
             Spine(
                 key = "book-${book.id}",
+                id = book.id,
                 title = book.title,
                 author = book.author,
                 finishedAt = book.finishedAt ?: book.lastOpenedAt ?: book.dateAdded,
@@ -71,6 +80,7 @@ class ShelfViewModel @Inject constructor(
         val audioSpines = audiobooks.filter { it.status == ReadingStatus.FINISHED }.map { audiobook ->
             Spine(
                 key = "audio-${audiobook.id}",
+                id = audiobook.id,
                 title = audiobook.title,
                 author = audiobook.author,
                 finishedAt = audiobook.finishedAt ?: audiobook.lastPlayedAt ?: audiobook.dateAdded,
@@ -86,6 +96,46 @@ class ShelfViewModel @Inject constructor(
 
     val unlockedBadges: StateFlow<Map<String, Long>> =
         gamification.unlockedBadges.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    private val _details = MutableStateFlow<SpineDetails?>(null)
+
+    /** The spine tapped on the shelf, with its reading story; null when no sheet is open. */
+    val details: StateFlow<SpineDetails?> = _details.asStateFlow()
+
+    fun select(spine: Spine) {
+        viewModelScope.launch { _details.value = loadDetails(spine) }
+    }
+
+    fun clearSelection() {
+        _details.value = null
+    }
+
+    private suspend fun loadDetails(spine: Spine): SpineDetails? {
+        val zone = ZoneId.systemDefault()
+        // Sessions after the finish (a re-read) don't belong to the story of finishing it.
+        fun List<ReadingSessionEntity>.untilFinish(at: Long?) = if (at == null) this else filter { it.startedAt <= at }
+        return if (spine.isAudio) {
+            val audiobook = library.audiobooks.first().firstOrNull { it.id == spine.id } ?: return null
+            val sessions = sessionDao.getForAudiobook(spine.id).untilFinish(audiobook.finishedAt)
+            SpineDetails(
+                spine = spine,
+                coverPath = audiobook.coverPath,
+                pages = null,
+                durationMs = audiobook.totalDurationMs,
+                stats = BookStatsCalculator.compute(sessions, firstOpenedAt = null, finishedAt = audiobook.finishedAt, zone = zone),
+            )
+        } else {
+            val book = library.books.first().firstOrNull { it.id == spine.id } ?: return null
+            val sessions = sessionDao.getForBook(spine.id).untilFinish(book.finishedAt)
+            SpineDetails(
+                spine = spine,
+                coverPath = book.coverPath,
+                pages = book.totalPages,
+                durationMs = null,
+                stats = BookStatsCalculator.compute(sessions, book.firstOpenedAt, book.finishedAt, zone),
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -94,6 +144,7 @@ fun ShelfDestination(viewModel: ShelfViewModel = hiltViewModel()) {
     val progress by viewModel.progress.collectAsStateWithLifecycle()
     val unlocked by viewModel.unlockedBadges.collectAsStateWithLifecycle()
     val spines by viewModel.spines.collectAsStateWithLifecycle()
+    val details by viewModel.details.collectAsStateWithLifecycle()
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_shelf)) }) }) { padding ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -101,10 +152,11 @@ fun ShelfDestination(viewModel: ShelfViewModel = hiltViewModel()) {
         ) {
             progress?.let { ProfileHeader(it) }
             Text(stringResource(R.string.bookshelf_title, spines.size), style = MaterialTheme.typography.titleLarge)
-            Bookshelf(spines)
+            Bookshelf(spines, selectedKey = details?.spine?.key, onSelect = viewModel::select)
             BadgeGrid(unlocked)
         }
     }
+    details?.let { BookStatsSheet(it, onDismiss = viewModel::clearSelection) }
 }
 
 /** Level, XP towards the next level, and the streak with its multiplier and freezes. */
