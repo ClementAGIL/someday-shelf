@@ -96,7 +96,7 @@ class LibraryScanner @Inject constructor(
             seen += uri
             val old = existing[uri]
             if (old == null) {
-                val book = BookEntity(
+                val draft = BookEntity(
                     folderId = folder.id,
                     title = titleFromFileName(file.name),
                     author = null,
@@ -106,8 +106,13 @@ class LibraryScanner @Inject constructor(
                     fileLastModified = file.lastModified,
                     dateAdded = now,
                 )
-                val id = bookDao.insert(book)
-                bookDao.update(withMetadata(book.copy(id = id), file))
+                // Extract before inserting: a row written first and filled in afterwards would keep its
+                // file-name title forever if the scan were cancelled in between (later scans only
+                // re-extract changed files). The cover file is named after the row id, so it comes last.
+                val meta = extractMetadata(file, format)
+                val id = bookDao.insert(draft.withMetadata(meta, file.name))
+                val coverPath = meta.cover?.let { coverStore.save("book_$id", it) }
+                if (coverPath != null) bookDao.updateCover(id, coverPath)
             } else if (forceRefresh || old.isMissing || old.fileSize != file.size || old.fileLastModified != file.lastModified) {
                 val updated = old.copy(isMissing = false, fileSize = file.size, fileLastModified = file.lastModified)
                 // A reappearing, unchanged file keeps its metadata; only real changes are re-extracted.
@@ -119,26 +124,31 @@ class LibraryScanner @Inject constructor(
         if (gone.isNotEmpty()) bookDao.setMissing(gone, true)
     }
 
+    /** Re-extracts the metadata of an existing row, replacing its cover if a new one was found. */
     private suspend fun withMetadata(book: BookEntity, file: ScannedFile): BookEntity {
-        // A parser bug on one file must not abort the folder (the row would never be re-extracted).
-        val meta = try {
-            bookMetadata.extract(file.uri, book.format)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.w(e, "Metadata extraction crashed")
-            BookMetadata()
-        }
+        val meta = extractMetadata(file, book.format)
         val coverPath = meta.cover?.let { coverStore.save("book_${book.id}", it) }
         if (coverPath != null) coverStore.delete(listOf(book.coverPath))
-        return book.copy(
-            title = meta.title ?: titleFromFileName(file.name),
-            author = meta.author,
-            subjects = meta.subjects,
-            totalPages = meta.totalPages ?: book.totalPages,
-            coverPath = coverPath ?: book.coverPath,
-        )
+        return book.withMetadata(meta, file.name).copy(coverPath = coverPath ?: book.coverPath)
     }
+
+    private suspend fun extractMetadata(file: ScannedFile, format: BookFormat): BookMetadata = try {
+        bookMetadata.extract(file.uri, format)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        // A parser bug on one file must not abort the folder.
+        Timber.w(e, "Metadata extraction crashed")
+        BookMetadata()
+    }
+
+    /** Text metadata only; the cover is stored separately because its file is named after the row id. */
+    private fun BookEntity.withMetadata(meta: BookMetadata, fileName: String) = copy(
+        title = meta.title ?: titleFromFileName(fileName),
+        author = meta.author,
+        subjects = meta.subjects,
+        totalPages = meta.totalPages ?: totalPages,
+    )
 
     // --- Audiobooks ----------------------------------------------------------------------------------
 

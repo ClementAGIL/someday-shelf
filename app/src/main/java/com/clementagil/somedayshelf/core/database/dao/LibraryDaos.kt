@@ -61,6 +61,9 @@ interface BookDao {
     )
     suspend fun updateProgress(id: Long, locator: String, percent: Float, totalPages: Int?, at: Long)
 
+    @Query("UPDATE book SET coverPath = :coverPath WHERE id = :id")
+    suspend fun updateCover(id: Long, coverPath: String)
+
     @Query("UPDATE book SET status = :status, finishedAt = :finishedAt WHERE id = :id")
     suspend fun setStatus(id: Long, status: ReadingStatus, finishedAt: Long?)
 
