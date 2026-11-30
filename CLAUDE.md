@@ -96,18 +96,19 @@ Every feature in the plan (§4) goes through these steps, in order:
 
 ### Package layout (single `app` module, package `com.clementagil.somedayshelf`)
 ```
-core/      database (entities, DAOs, migrations), datastore, di, dispatchers, util
-data/      repositories (library, progress, session, stats, gamification, settings)
-library/   SAF folders, scanner worker, metadata/cover extraction, library UI
-reader/    epub/, pdf/, cbz/, txt/, common/ (session tracking, reader prefs)
-player/    PlaybackService (MediaSessionService), player UI, mini-player
-settings/  settings UI, locale & theme application
-reminder/  daily reminder worker + scheduling
-phrases/   phrase pools + RecapPhraseSelector (shared by reminder & recap)
-stats/     aggregation + stats UI + Canvas charts
-recap/     recap computation, personality inference, recap UI + history
-gamification/ XP, levels, streaks, badges, bookshelf
-ui/        theme, shared components, navigation host
+core/          database (entities, DAOs), di (Hilt modules incl. Readium), model, util
+data/          repositories: library, settings, reading progress, audiobooks
+library/       library UI + items; folders/ (SAF folders UI); scan/ (walker, scanner worker); metadata/ (covers, EPUB/PDF/audio, MP4 chapters)
+reader/        common/ (chrome, settings sheet); readium/ (Fragment host + restoration); epub/; paged/ (PageSource, PDF+CBZ pager); pdf/; txt/
+sessions/      ReadingSessionTracker (actor) + factory
+player/        PlaybackService, playlist builder, PlayerConnection, player UI, mini-player, sleep timer
+settings/      settings UI (theme, language, reminder)
+reminder/      scheduler + worker
+phrases/       phrase pools + RecapPhraseSelector (reminder & recap)
+stats/         StatsCalculator + stats UI
+recap/         RecapCalculator, repository, recap UI + history
+gamification/  GamificationEngine/Repository, badges, profile, bookshelf (Shelf tab)
+ui/            theme, shared components (covers, charts, durations), navigation (routes, deep links, root)
 ```
 
 ### Decisions and deviations from SPEC.md
@@ -217,6 +218,6 @@ ui/        theme, shared components, navigation host
 - [x] 18. `feat(gamification)`: XP, levels, streak + multiplier + freezes, backfill from history, profile header
 - [x] 19. `feat(gamification)`: badges (static catalogue, evaluator, unlock notification/snackbar, badges screen)
 - [x] 20. `feat(gamification)`: visual bookshelf of finished-book spines
-- [ ] 21. `chore`: final polish pass (accessibility labels, edge-case sweep, README feature status)
+- [x] 21. `chore`: final polish pass (accessibility labels, edge-case sweep, README feature status)
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.

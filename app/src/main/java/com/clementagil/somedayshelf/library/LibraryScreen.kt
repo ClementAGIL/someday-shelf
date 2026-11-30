@@ -60,6 +60,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -278,7 +279,13 @@ private fun ShelvesGrid(
 
 @Composable
 private fun GridCard(item: LibraryItem, modifier: Modifier) {
-    Column(modifier) {
+    // The progress bar is visual only: expose it to TalkBack as text.
+    val progressText = if (item.status == ReadingStatus.READING) {
+        stringResource(R.string.library_percent, (item.progress * 100).roundToInt())
+    } else {
+        null
+    }
+    Column(modifier.semantics { progressText?.let { stateDescription = it } }) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
             BookCover(item.title, item.coverPath, Modifier.fillMaxSize())
             if (item is LibraryItem.Audio) {

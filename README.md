@@ -7,11 +7,13 @@ The library is split into three shelves:
 
 - **Someday**: the unread pile.
 - **Reading now**: books and audiobooks in progress.
-- **Finished**: completed books, shown as spines on a bookshelf that fills up over time.
+- **Finished**: completed books, shown as spines on a bookshelf (Shelf tab) that fills up over time.
 
-> Status: **in development**. See the plan in [CLAUDE.md](CLAUDE.md#4-plan-one-commit-per-item-ticked-when-committed).
+> Status: **v1 feature-complete** (debug builds). Every item of the plan in
+> [CLAUDE.md](CLAUDE.md#4-plan-one-commit-per-item-ticked-when-committed) is done and was checked on a real phone.
+> Not built yet: release signing, an evolving character, and a shop (both optional stretch goals in the spec).
 
-## Features (v1 target)
+## Features
 
 | Area | What it does |
 | --- | --- |
@@ -21,7 +23,7 @@ The library is split into three shelves:
 | Reminders | A daily notification at your chosen time and days. Its wording changes from day to day, and it stays quiet if you've already read that day |
 | Stats | Pages read, minutes listened and total time for the week, month, year and all-time, with bar charts |
 | Recaps | Swipeable weekly/monthly/yearly summaries with a "reading personality" tag and a fun (clearly not scientific) comparison |
-| Gamification | Time-based XP, levels, a daily streak with a multiplier and freeze days, badges, and the finished-books bookshelf |
+| Gamification | Time-based XP, levels, a daily streak with a multiplier and freeze days, 10 badges, and the finished-books bookshelf (all recomputed from your reading history) |
 | Settings | English / French (independent of the phone's language), Light / Dark / System theme |
 
 Not supported on purpose: MOBI/AZW3 (convert them to EPUB with Calibre first), CBR, cloud sync, any store.
@@ -34,7 +36,7 @@ Min SDK 26 (Android 8.0). The reasoning behind each choice is in [CLAUDE.md §3]
 
 ## Building
 
-Requirements: JDK 17 and the Android SDK (platform 36).
+Requirements: JDK 17 and the Android SDK (compile SDK 37.2, which the Android Gradle Plugin downloads on first build).
 
 ```bash
 ./gradlew assembleDebug          # build the debug APK
@@ -42,7 +44,14 @@ Requirements: JDK 17 and the Android SDK (platform 36).
 ./gradlew lintDebug              # static checks
 ```
 
-The APK is written to `app/build/outputs/apk/debug/`.
+The APK is written to `app/build/outputs/apk/debug/`. The debug build installs as `com.clementagil.somedayshelf.debug`.
+
+## Getting started on the phone
+
+1. Put your books and audiobooks in a folder. Each sub-folder of audio files becomes one audiobook, and each `.m4b` file is its own audiobook.
+2. Open the app, tap **Add folder** and pick that folder. Scanning runs in the background, and it runs again each time you open the app.
+3. Tap a book to read it, or an audiobook to listen. Long-press any item to move it between shelves.
+4. Turn on the daily reminder in **Settings**. Your weekly recap appears automatically once a week is over.
 
 ## Documentation
 
