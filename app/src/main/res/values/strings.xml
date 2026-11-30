@@ -75,6 +75,8 @@
     <string name="reader_settings_page_white">White</string>
     <string name="reader_settings_page_sepia">Sepia</string>
     <string name="reader_settings_page_black">Black</string>
+    <string name="reader_volume_down">Volume down</string>
+    <string name="reader_volume_up">Volume up</string>
     <string name="reader_settings_brightness">Brightness</string>
     <string name="reader_settings_brightness_system">System</string>
     <string name="reader_settings_volume_keys">Volume keys turn pages</string>

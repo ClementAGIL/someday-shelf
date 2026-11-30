@@ -45,6 +45,7 @@ import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.core.model.ReaderSettings
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
+import com.clementagil.somedayshelf.reader.common.ReaderVolumeActions
 import com.clementagil.somedayshelf.reader.common.VolumeKeyPaging
 import com.clementagil.somedayshelf.reader.readium.ReadiumNavigatorHost
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
@@ -101,6 +102,7 @@ fun EpubReaderDestination(onBack: () -> Unit, viewModel: EpubReaderViewModel = h
                     progress = position?.progress,
                     onSeek = viewModel::seekTo,
                     actions = {
+                        ReaderVolumeActions()
                         if (s.tableOfContents.isNotEmpty()) {
                             IconButton(onClick = { showContents = true }) {
                                 Icon(Icons.AutoMirrored.Outlined.List, stringResource(R.string.reader_contents))

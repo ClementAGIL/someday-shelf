@@ -51,6 +51,7 @@ import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
+import com.clementagil.somedayshelf.reader.common.ReaderVolumeActions
 import com.clementagil.somedayshelf.reader.common.VolumeKeyPaging
 import com.clementagil.somedayshelf.reader.common.background
 import com.clementagil.somedayshelf.reader.common.foreground
@@ -181,6 +182,7 @@ private fun TxtReader(
                 pageStart = start
             },
             actions = {
+                ReaderVolumeActions()
                 IconButton(onClick = { showSettings = true }) {
                     Icon(Icons.Outlined.FormatSize, stringResource(R.string.reader_settings))
                 }

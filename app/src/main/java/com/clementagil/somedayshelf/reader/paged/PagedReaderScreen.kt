@@ -53,6 +53,7 @@ import com.clementagil.somedayshelf.reader.common.ReaderChrome
 import com.clementagil.somedayshelf.reader.common.ReaderError
 import com.clementagil.somedayshelf.reader.common.ReaderLoading
 import com.clementagil.somedayshelf.reader.common.ReaderSettingsSheet
+import com.clementagil.somedayshelf.reader.common.ReaderVolumeActions
 import com.clementagil.somedayshelf.reader.common.VolumeKeyPaging
 
 /** Fixed-layout reader (PDF, comics): horizontal pager of zoomable page bitmaps. */
@@ -129,6 +130,7 @@ private fun PagedReader(
                 scope.launch { pagerState.scrollToPage((fraction * (state.source.pageCount - 1)).roundToInt()) }
             },
             actions = {
+                ReaderVolumeActions()
                 IconButton(onClick = { showSettings = true }) {
                     Icon(Icons.Outlined.Tune, stringResource(R.string.reader_settings))
                 }
