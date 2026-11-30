@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The system splash shows only the cobalt background: the animated splash then builds the icon
+     from an empty shelf, so showing the finished icon first would make it vanish and rebuild. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>

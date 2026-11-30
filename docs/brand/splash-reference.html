@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf build splash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a product designer's review board, calm and confident
+   IDEA: a row of phones on a desk, each playing one opening
+   PICTURE: the phones themselves, playing the animations
+   COLOUR and TYPE: white or night ground, the icon's cobalt/emerald + sunflower; Fraunces wordmark, Inter text
+   LAYOUT: short title and controls, then a grid of phone cards that stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111317);--card:light-dark(#f3f4f6,#1b1e24);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6070,#a2a8b6);
+  --sbg:#28468A;--deep:#1A2F60;--book:#F7EEDA;--acc:#F8BC2C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,5vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;color:var(--ink);background:transparent}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--sbg);color:#fff}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.main{background:var(--sbg);color:#fff}
+.ghost{background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),360px));justify-content:start;gap:20px}
+.card{background:var(--card);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.phone{width:min(240px,100%);margin:0 auto;aspect-ratio:360/760;border-radius:32px;border:7px solid #0c0d10;overflow:hidden;cursor:pointer;background:#000;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+.phone svg{display:block;width:100%;height:100%}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0}
+.tag{font:600 12px Inter,sans-serif;background:var(--acc);color:#1d2233;border-radius:999px;padding:2px 8px;vertical-align:3px;margin-left:4px}
+.dur{font-size:14px;color:var(--mute);white-space:nowrap}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card ul{margin:0;padding-left:18px;font-size:14px;color:var(--mute)}
+.card ul b{color:var(--ink);font-weight:600}
+.card button{align-self:flex-start;background:var(--bg)}
+.note{background:var(--card);border-radius:20px;padding:18px 20px;color:var(--mute);font-size:15px;max-width:80ch}
+.note b{color:var(--ink)}
+.m,.r,.o{transform-origin:0 0}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Shelf build splash</h1>
+  <p class="lead">Your saved splashes, and a shorter version with the tossed play badge but no book opening. Tap a phone to replay it.</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Icon color">
+      <button id="t-cobalt" aria-pressed="true"><span class="sw" style="background:#28468A"></span>Cobalt</button>
+      <button id="t-emerald" aria-pressed="false"><span class="sw" style="background:#1F7555"></span>Emerald</button>
+    </div>
+    <button class="main" id="playall">Play all</button>
+  </div>
+</div>
+<div class="band" style="padding-top:0"><div class="grid" id="grid"></div></div>
+<div class="band" style="padding-top:0">
+  <div class="note"><b>How this fits on Android.</b> From Android 12, the system always shows its own splash first: your icon, static or animated for up to about one second, on a plain background. Each concept here starts from that frame, so it can run as the system splash's exit animation (<code>setOnExitAnimationListener</code>) or as a short Compose screen right after it.</div>
+</div>
+<script>
+{
+const C=[
+ {id:'c1',name:'Shelf build',tag:'Saved',dur:'1.9 s',desc:'The shelf stretches out, the books drop in one by one with a soft bounce, the third one tips over and leans, then the play badge pops into place.',
+  how:['<b>Compose:</b> one Animatable per shape, started with staggered delays in a LaunchedEffect','<b>Feel:</b> spring(dampingRatio = 0.5) for the drops, a short wobble for the lean']},
+ {id:'c7',name:'Shelf build, tossed badge, slower',tag:'New',dur:'4.0 s',desc:'The same as the tossed badge version, with every step about 20% slower: the books fall more gently and the badge takes its time rolling along the shelf.',
+  how:['<b>Compose:</b> same specs as the tossed badge version, with every duration and delay multiplied by 1.2','<b>Tip:</b> keep that factor as one constant so you can fine-tune the overall speed in one place']},
+ {id:'c6',name:'Shelf build, tossed badge',tag:'Chosen',dur:'3.3 s',desc:'The shelf stretches out and the books drop in. Then the play badge is tossed onto the shelf from the left, bounces once, rolls right almost off the end, and rolls back into place. No book opening: the app starts right after.',
+  how:['<b>Compose:</b> one Animatable per book with spring(dampingRatio = 0.5), staggered in a LaunchedEffect','<b>Badge:</b> one keyframes() spec for translationX/Y with rotationZ = distance / radius so it really rolls']},
+ {id:'c5',name:'Shelf build, open book',tag:'Saved',dur:'6.5 s',desc:'The books drop onto the shelf and the play badge is sent in from the left: it is tossed onto the shelf, bounces once, rolls right almost off the shelf, then rolls back into place. Book 2 is then picked up and turned to show its cover, opens on its spine, and its pages grow over everything to become the dashboard.',
+  how:['<b>Badge:</b> one keyframes() spec for translationX/Y, with rotationZ = distance / radius so it really rolls','<b>Lift and turn:</b> graphicsLayer translation and scale, then rotationY on the whole book so the spine edge turns toward you','<b>Open:</b> rotationY on the cover with cameraDistance for real 3D, pivot on the spine (transformOrigin = TransformOrigin(0f, 0.5f))','<b>Hand-off:</b> scale the spread past the screen edges, then show the dashboard with a short fade, or use SharedTransitionLayout so the book becomes the "Continue reading" card']}
+];
+const icon=(p,o={})=>{
+ const s=(id,inner,pivot,base='')=>`<g transform="translate(${pivot})"><g class="m" id="${p}-${id}m"><g class="r" id="${p}-${id}r" style="${base}">${inner}</g></g></g>`;
+ const books=
+  s('b1',`<rect id="${p}-b1" x="-26" y="-160" width="52" height="160" rx="3" style="fill:var(--book)"/>`,'176 356')+
+  s('b2',`<rect x="-28" y="-200" width="56" height="200" rx="3" style="fill:var(--acc)"/>`,'238 356')+
+  s('b3',`<rect id="${p}-b3" x="0" y="-170" width="52" height="170" rx="3" style="fill:var(--book)"/>`,'305.3 356','transform:rotate(-12deg)');
+ const extra=o.bars?s('e1',`<rect x="-12" y="-170" width="24" height="170" rx="3" style="fill:var(--acc)"/>`,'118 356','opacity:0')+
+  s('e2',`<rect x="-12" y="-170" width="24" height="170" rx="3" style="fill:var(--acc)"/>`,'372 356','opacity:0'):'';
+ const circle=o.circle?`<g transform="translate(256 256)"><g class="m" id="${p}-cim"><circle r="256" style="fill:var(--sbg)"/></g><g class="m" id="${p}-ring" style="opacity:0"><circle r="256" fill="none" stroke-width="10" style="stroke:var(--acc)"/></g></g>`:'';
+ return `${circle}<g transform="translate(256 256) scale(1.4) translate(-256 -268)">
+  ${o.clip?`<clipPath id="${p}-clip"><rect x="0" y="-400" width="512" height="758"/></clipPath><g clip-path="url(#${p}-clip)">`:'<g>'}${extra}${books}</g>
+  ${s('sh',`<rect x="-128" y="-11" width="256" height="22" rx="2" style="fill:var(--acc)"/>`,'258 371')}
+  ${s('bd',`<circle r="42" stroke-width="8" style="fill:var(--acc);stroke:var(--sbg)"/><g class="o" id="${p}-tri"><path d="M-14 -22 L-14 22 L22 0 Z" stroke-width="6" stroke-linejoin="round" style="fill:var(--sbg);stroke:var(--sbg)"/></g>`,'342 314')}
+ </g>`;
+};
+
+const lines=(x0,w)=>Array.from({length:10},(_,i)=>`<rect x="${x0}" y="${-58+i*12}" width="${i%4==3?w*.6:w}" height="3" rx="1.5" fill="#D9CCB0"/>`).join('');
+const PAGE='#FBF6EA';
+const hero=p=>`<g transform="translate(165.2 340.2)" id="${p}-hero" style="opacity:0"><g class="m" id="${p}-hm"><g class="m" id="${p}-ho"><g transform="translate(-60 0)">
+  <g id="${p}-pr" style="opacity:0"><rect x="0" y="-80" width="116" height="160" rx="3" fill="${PAGE}"/><g class="ln">${lines(12,92)}</g></g>
+  <g class="r" id="${p}-pl" style="transform:scaleX(0)"><rect x="-116" y="-80" width="118" height="160" rx="3" fill="${PAGE}"/><g class="ln">${lines(-104,92)}</g></g>
+  <g id="${p}-gt" style="opacity:0"><rect class="ln" x="-1.5" y="-80" width="3" height="160" fill="#E6D9BC"/></g>
+  <g class="m" id="${p}-tg">
+   <g class="r" id="${p}-sf" style="transform:scaleX(0)"><rect x="-46" y="-82" width="46" height="164" rx="3" style="fill:var(--acc)"/><rect id="${p}-shd" x="-46" y="-82" width="46" height="164" rx="3" fill="#000" style="opacity:.14"/></g>
+   <g class="r" id="${p}-cv"><rect x="0" y="-82" width="120" height="164" rx="3" style="fill:var(--acc)"/><rect x="0" y="-82" width="5" height="164" style="fill:var(--sbg)" opacity=".45"/><rect x="34" y="-58" width="60" height="44" rx="4" fill="#8E949C" opacity=".6"/></g>
+  </g>
+ </g></g></g></g>`;
+const dash=p=>{const ink='#1D2233',mute='#7A7160',F='font-family="Inter,system-ui,sans-serif"',H='font-family="Fraunces,Georgia,serif" font-weight="600"';
+ const it=(k,inner)=>`<g class="m" id="${p}-d${k}">${inner}</g>`;
+ return `<g id="${p}-dash" style="opacity:0">
+ ${it(0,`<text x="22" y="78" ${F} font-size="14" fill="${mute}">Good evening</text><text x="22" y="110" ${H} font-size="28" style="fill:var(--sbg)">Someday Shelf</text>`)}
+ ${it(1,`<text x="22" y="160" ${F} font-size="15" font-weight="600" fill="${ink}">Continue reading</text><rect x="20" y="174" width="320" height="118" rx="16" fill="#fff"/><rect x="36" y="189" width="60" height="88" rx="4" style="fill:var(--acc)"/><text x="110" y="214" ${F} font-size="16" font-weight="600" fill="${ink}">The Night Library</text><text x="110" y="236" ${F} font-size="13" fill="${mute}">Chapter 7 · 62%</text><rect x="110" y="254" width="208" height="6" rx="3" fill="#EADFC6"/><rect x="110" y="254" width="129" height="6" rx="3" style="fill:var(--sbg)"/>`)}
+ ${it(2,`<text x="22" y="330" ${F} font-size="15" font-weight="600" fill="${ink}">Listening</text><rect x="20" y="344" width="320" height="84" rx="16" fill="#fff"/><circle cx="62" cy="386" r="24" style="fill:var(--acc)"/><path d="M55 375 L55 397 L72 386 Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--sbg);stroke:var(--sbg)"/><text x="100" y="381" ${F} font-size="16" font-weight="600" fill="${ink}">Letters from the Sea</text><text x="100" y="403" ${F} font-size="13" fill="${mute}">Audiobook · 2 h 14 min left</text>`)}
+ ${it(3,`<text x="22" y="468" ${F} font-size="15" font-weight="600" fill="${ink}">Your shelf</text>${['var(--sbg)','var(--acc)','#C9B78F','var(--sbg)'].map((c,i)=>`<rect x="${20+i*82}" y="482" width="70" height="104" rx="6" style="fill:${c}" opacity="${i==3?.65:1}"/>`).join('')}<rect x="20" y="594" width="320" height="6" rx="3" style="fill:var(--acc)"/>`)}
+ ${it(4,`<rect x="0" y="690" width="360" height="70" fill="#fff"/>${[70,180,290].map((x,i)=>`<circle cx="${x}" cy="720" r="${i==0?8:6}" style="fill:${i==0?'var(--sbg)':'#CFC6B3'}"/>`).join('')}`)}
+ </g>`};
+const phone=(c)=>{
+ const o={c2:{bars:1},c3:{clip:1},c4:{circle:1}}[c.id]||{};
+ return `<svg viewBox="0 0 360 760" aria-label="${c.name} animation"><rect width="360" height="760" style="fill:var(${o.circle?'--deep':'--sbg'})"/>
+  <svg x="30" y="200" width="300" height="300" viewBox="0 0 512 512" overflow="visible">${icon(c.id,o)}</svg>
+  <g transform="translate(180 575)"><g class="m" id="${c.id}-ttm"><text text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="600" font-size="30" style="fill:var(--book)">Someday Shelf</text></g></g>${c.id=='c5'?hero(c.id)+dash(c.id):''}</svg>`;
+};
+document.getElementById('grid').innerHTML=C.map(c=>`<article class="card">
+  <div class="phone" id="${c.id}-ph" role="button" tabindex="0" aria-label="Replay ${c.name}">${phone(c)}</div>
+  <div class="head"><h2>${c.name} <span class="tag">${c.tag}</span></h2><span class="dur">${c.dur}</span></div>
+  <p>${c.desc}</p><ul>${c.how.map(h=>`<li>${h}</li>`).join('')}</ul>
+  <button data-play="${c.id}">Replay</button></article>`).join('');
+
+const q=(p,s)=>document.getElementById(p+'-'+s);
+let K=1;
+const A=(el,kf,o)=>{o=Object.assign({fill:'both',easing:'cubic-bezier(.2,.8,.2,1)'},o);o.duration*=K;o.delay=(o.delay||0)*K;return el.animate(kf,o)};
+const BOOK='#F7EEDA',ACC='#F8BC2C';
+const drop=(el,delay)=>A(el,[{transform:'translateY(-480px)',easing:'cubic-bezier(.5,0,1,.6)'},{transform:'translateY(0) scale(1,1)',offset:.55},{transform:'translateY(0) scale(1.1,.86)',offset:.7},{transform:'translateY(-14px) scale(.96,1.04)',offset:.85},{transform:'none'}],{duration:720,delay,easing:'linear'});
+const pop=(el,delay,d=450)=>A(el,[{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'none'}],{duration:d,delay});
+const grow=(el,delay)=>A(el,[{transform:'scaleX(0)'},{transform:'scaleX(1.04)',offset:.75},{transform:'none'}],{duration:500,delay});
+const tip=(el,delay)=>A(el,[{transform:'rotate(0deg)',easing:'ease-in'},{transform:'rotate(-15deg)',offset:.55},{transform:'rotate(-10deg)',offset:.8},{transform:'rotate(-12deg)'}],{duration:560,delay,easing:'linear'});
+const badge=(p,delay)=>{A(q(p,'bdm'),[{transform:'scale(0) rotate(-120deg)'},{transform:'scale(1.15) rotate(8deg)',offset:.7},{transform:'none'}],{duration:520,delay});pop(q(p,'tri'),delay+250,380)};
+const title=(p,delay)=>A(q(p,'ttm'),[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:520,delay});
+
+const play={
+ c1(p){grow(q(p,'shm'),0);drop(q(p,'b1m'),320);drop(q(p,'b2m'),450);drop(q(p,'b3m'),580);tip(q(p,'b3r'),1120);badge(p,1400);title(p,1600)},
+ c7(p){K=4/3.32;try{play.c6(p)}finally{K=1}},
+ c6(p){
+  grow(q(p,'shm'),0);drop(q(p,'b1m'),320);drop(q(p,'b2m'),450);drop(q(p,'b3m'),580);tip(q(p,'b3r'),1120);
+  // play badge is sent in from the left: lands on the shelf, rolls right nearly off the shelf, rolls back
+  const path=[[0,-420,-150,0,'ease-in'],[.2,-185,0,0,'ease-out'],[.24,-178,0,1,'ease-out'],[.32,-156,-42,0,'ease-in'],[.4,-136,0,0,'ease-out'],[.43,-130,0,1,'ease-in-out'],[.74,48,0,0,'ease-in-out'],[.88,-6,0,0,'ease-out'],[1,0,0]];
+  A(q(p,'bdm'),path.map(([o,x,y,sq,ez])=>({offset:o,transform:sq?`translate(${x}px,${y+5}px) scale(1.12,.88)`:`translate(${x}px,${y}px)`,easing:ez||'linear'})),{duration:2000,delay:1250,easing:'linear'});
+  A(q(p,'bdr'),path.map(([o,x,y,sq,ez])=>({offset:o,transform:`rotate(${(x*1.364).toFixed(1)}deg)`,easing:ez||'linear'})),{duration:2000,delay:1250,easing:'linear'});
+  title(p,2800);
+ },
+ c5(p){const h=q(p,'hero'),T0=3500;play.c6(p);
+  A(h,[{opacity:0},{opacity:1}],{duration:1,delay:T0});A(q(p,'b2r'),[{opacity:1},{opacity:0}],{duration:1,delay:T0,fill:'forwards'});
+  A(q(p,'hm'),[{transform:'none'},{transform:'translateY(-46px) scale(1.06)',offset:.45},{transform:'translate(14.8px,-10px) scale(1.25)'}],{duration:620,delay:T0,fill:'forwards',easing:'cubic-bezier(.3,.7,.3,1)'});
+  // turn: spine face narrows, cover face widens, the edge between them is the spine
+  const ang=[0,15,30,45,60,75,90].map(a=>a*Math.PI/180),tk=[],sk=[],ck=[];
+  for(const a of ang){const c=Math.cos(a),n=Math.sin(a),W=46*c+120*n,e=-W/2+46*c;
+   tk.push({transform:`translateX(${(e+60).toFixed(2)}px)`});sk.push({transform:`scaleX(${c.toFixed(3)})`});ck.push({transform:`scaleX(${n.toFixed(3)})`})}
+  const to={duration:460,delay:T0+480,easing:'ease-in-out'};
+  A(q(p,'tg'),tk,to);A(q(p,'sf'),sk,to);A(q(p,'cv'),ck,to);A(q(p,'shd'),[{opacity:0},{opacity:.3}],to);
+  for(const k of['pr','gt'])A(q(p,k),[{opacity:0},{opacity:1}],{duration:1,delay:T0+940,fill:'forwards'});
+  A(q(p,'cv'),[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:280,delay:T0+1020,fill:'forwards',easing:'cubic-bezier(.5,0,.9,.5)'});
+  A(q(p,'ho'),[{transform:'none'},{transform:'translateX(60px)'}],{duration:560,delay:T0+1020,fill:'forwards',easing:'ease-in-out'});
+  A(q(p,'pl'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:300,delay:T0+1300,fill:'forwards',easing:'cubic-bezier(.1,.5,.5,1)'});
+  A(q(p,'hm'),[{transform:'translate(14.8px,-10px) scale(1.25)'},{transform:'translate(14.8px,-10px) scale(6)'}],{duration:760,delay:T0+1680,fill:'forwards',easing:'cubic-bezier(.7,0,.25,1)'});
+  for(const k of['b1r','b3r','shm','bdm','ttm'])A(q(p,k).parentNode,[{opacity:1},{opacity:0}],{duration:300,delay:T0+1780,fill:'forwards'});
+  for(const l of h.querySelectorAll('.ln'))A(l,[{opacity:1},{opacity:0}],{duration:300,delay:T0+1680,fill:'forwards'});
+  A(q(p,'dash'),[{opacity:0},{opacity:1}],{duration:1,delay:T0+2280,fill:'forwards'});
+  for(let i=0;i<5;i++)A(q(p,'d'+i),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:T0+2280+i*80})},
+ c2(p){
+  const waves={b1:[.35,.8,.45,1,.55,.9,.6],b2:[.6,.4,1,.5,.85,.45,.8],b3:[.5,1,.6,.7,.95,.5,.7],e1:[.25,.6,.35,.75,.4,.55,.45],e2:[.4,.3,.7,.45,.6,.35,.5]};
+  for(const k in waves){const el=q(p,k+'m'),w=waves[k],sx=k[0]=='e'?1:.45;
+   A(el,w.map(v=>({transform:`scale(${sx},${v})`,easing:'ease-in-out'})),{duration:1200,easing:'linear'});
+   const last=w[w.length-1];
+   if(k[0]=='e')A(el,[{transform:`scale(1,${last})`,opacity:1},{transform:'scale(.2,0)',opacity:0}],{duration:380,delay:1200,fill:'forwards'});
+   else A(el,[{transform:`scale(.45,${last})`},{transform:'scale(1.06,1.04)',offset:.7},{transform:'none'}],{duration:520,delay:1200,fill:'forwards'})}
+  for(const k of['b1','b3'])A(q(p,k),[{fill:ACC},{fill:BOOK}],{duration:420,delay:1250});
+  for(const k of['e1r','e2r'])A(q(p,k),[{opacity:1},{opacity:1}],{duration:1});
+  grow(q(p,'shm'),1300);tip(q(p,'b3r'),1720);badge(p,1980);title(p,2150)},
+ c3(p){A(q(p,'shm'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:450});
+  for(const[k,d]of[['b1',300],['b2',420],['b3',540]])A(q(p,k+'m'),[{transform:'translateY(240px)'},{transform:'translateY(-14px)',offset:.7},{transform:'none'}],{duration:650,delay:d});
+  tip(q(p,'b3r'),1100);
+  A(q(p,'bdm'),[{transform:'translateX(320px) rotate(720deg)'},{transform:'translateX(-8px) rotate(-12deg)',offset:.82},{transform:'none'}],{duration:950,delay:1350,easing:'cubic-bezier(.25,.8,.3,1)'});
+  A(q(p,'bdr'),[{transform:'none'},{transform:'scale(1.1,.9)',offset:.5},{transform:'none'}],{duration:260,delay:2150});title(p,2050)},
+ c4(p){pop(q(p,'cim'),100,620);
+  A(q(p,'ring'),[{transform:'scale(.2)',opacity:0},{opacity:.9,offset:.2},{transform:'scale(1.4)',opacity:0}],{duration:950,delay:260,easing:'ease-out'});
+  pop(q(p,'b1m'),520);pop(q(p,'b2m'),620);pop(q(p,'b3m'),720);grow(q(p,'shm'),560);tip(q(p,'b3r'),1080);badge(p,1280);
+  A(q(p,'cim'),[{transform:'none'},{transform:'scale(3.8)'}],{duration:720,delay:1900,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'});title(p,2250)}
+};
+const run=id=>{const svg=q(id,'ph').querySelector('svg');for(const a of svg.getAnimations({subtree:true}))a.cancel();play[id](id)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)run(b.dataset.play);const ph=e.target.closest('.phone');if(ph)run(ph.id.split('-')[0])});
+document.addEventListener('keydown',e=>{const ph=e.target.closest&&e.target.closest('.phone');if(ph&&(e.key=='Enter'||e.key==' ')){e.preventDefault();run(ph.id.split('-')[0])}});
+document.getElementById('playall').onclick=()=>C.forEach(c=>run(c.id));
+const T={cobalt:['#28468A','#1A2F60'],emerald:['#1F7555','#134D37']};
+const setT=n=>{const r=document.documentElement.style;r.setProperty('--sbg',T[n][0]);r.setProperty('--deep',T[n][1]);
+ for(const k in T)document.getElementById('t-'+k).setAttribute('aria-pressed',k==n);try{localStorage.setItem('ss-theme',n)}catch(e){}};
+for(const k in T)document.getElementById('t-'+k).onclick=()=>setT(k);
+try{const s=localStorage.getItem('ss-theme');if(T[s])setT(s)}catch(e){}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){run(en.target.id.split('-')[0]);io.unobserve(en.target)}}),{threshold:.6});
+ C.forEach(c=>io.observe(q(c.id,'ph')))}
+}
+</script>
+</body>
+</html>

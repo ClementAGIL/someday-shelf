@@ -203,6 +203,14 @@ ui/            theme, shared components (covers, charts, durations), navigation 
     no activity exists is caught on the next launch instead: a persisted `celebrated_until` mark (DataStore) advances as
     celebrations are dismissed, and anything finished/unlocked after it gets one short snackbar ("while the app was closed").
     The mark starts at "now" on the first launch with the feature, so history is never reported as missed.
+24. **Brand**: the cobalt icon (`docs/brand/someday-shelf-FINAL-cobalt.svg`) drives the launcher icon (adaptive foreground +
+    monochrome layer generated from its geometry), the colour scheme (`ui/theme/Color.kt`: cobalt primary, sunflower
+    accents, cream/paper surfaces; light and dark) and the splash. **Splash**: `ui/splash/AnimatedSplash.kt` implements
+    `docs/brand/SPLASH_SPEC.md` ("Shelf build, tossed badge", 3.3 s, one `SPEED` constant). Deviation from the spec: the
+    system splash shows the cobalt background only (blank icon), because the animation starts from an empty shelf and a
+    static icon first would vanish and rebuild. It plays on cold starts only (not when a notification opens a book), can be
+    tapped to skip, is skipped when system animations are off, and the app composes behind it. Title font: Fraunces
+    (variable, SIL OFL, `res/font/fraunces.ttf`, licence in `assets/licenses/`).
 
 ---
 
@@ -261,5 +269,10 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 - [x] 35. `feat(gamification)`: "while the app was closed" message for missed finishes/badges
 - [x] 36. `feat(gamification)`: spine width from length (log scale), more height variety, ▶ badge on audiobooks
 - [x] 37. `feat(gamification)`: per-book story sheet when tapping a spine
+
+### Brand round
+- [x] 38. `feat(brand)`: cobalt launcher icon (adaptive + themed + notification)
+- [x] 39. `feat(theme)`: cobalt / sunflower / cream colour scheme
+- [x] 40. `feat(splash)`: animated "Shelf build, tossed badge" splash
 
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.

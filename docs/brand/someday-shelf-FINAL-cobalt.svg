@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background -->
+  <circle cx="256" cy="256" r="256" fill="#28468A"/>
+
+  <!-- Content, scaled up and centered in the circle -->
+  <g transform="translate(256 256) scale(1.4) translate(-256 -268)">
+    <!-- Left book (cream): 4px gap above the shelf -->
+    <rect x="150" y="196" width="52" height="160" rx="3" fill="#F7EEDA"/>
+
+    <!-- Middle book (mustard): 4px gap above the shelf -->
+    <rect x="210" y="156" width="56" height="200" rx="3" fill="#F8BC2C"/>
+
+    <!-- Right book (cream): lowest corner 4px above the shelf, 4px gap from the middle book -->
+    <rect x="0" y="-170" width="52" height="170" rx="3" fill="#F7EEDA"
+          transform="translate(305.3 356) rotate(-12)"/>
+
+    <!-- Shelf -->
+    <rect x="130" y="360" width="256" height="22" rx="2" fill="#F8BC2C"/>
+    <!-- Play badge: sits on the shelf (4px gap), partially in front of book 3 -->
+    <circle cx="342" cy="314" r="42" fill="#F8BC2C" stroke="#28468A" stroke-width="8"/>
+    <path d="M328 292 L328 336 L364 314 Z" fill="#28468A" stroke="#28468A" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -4,6 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.clementagil.somedayshelf.ui.splash.AnimatedSplash
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -57,10 +65,17 @@ class MainActivity : AppCompatActivity(), VolumeKeyHost {
         // Keep the splash until the theme is known, so a forced dark theme never flashes light.
         val settings = settingsRepository.settings.stateIn(lifecycleScope, SharingStarted.Eagerly, null)
         splash.setKeepOnScreenCondition { settings.value == null }
+        // The animated splash plays on a cold start only, and not when a notification opens a book.
+        val playSplash = savedInstanceState == null && DeepLinks.pending.value == null
         setContent {
             val themeMode = settings.collectAsStateWithLifecycle().value?.themeMode ?: return@setContent
+            var showSplash by rememberSaveable { mutableStateOf(playSplash) }
             SomedayShelfTheme(themeMode) {
-                SomedayShelfRoot()
+                // The app composes (and starts loading) behind the splash, so it is ready when it fades.
+                Box(Modifier.fillMaxSize()) {
+                    SomedayShelfRoot()
+                    if (showSplash) AnimatedSplash(onFinished = { showSplash = false })
+                }
             }
         }
     }
