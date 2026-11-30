@@ -254,4 +254,12 @@ ui/            theme, shared components (covers, charts, durations), navigation 
 - [x] 30. `feat(player)`: smart rewind on resume after a pause (opt-in setting)
 - [x] 31. `feat(gamification)`: celebration animations (badge unlock, finished book closing onto the shelf)
 
+### Round 3 (user feedback)
+- [x] 32. `fix(player)`: a finished audiobook no longer lingers in the mini-player
+- [x] 33. `fix(player)`: player controls only act on the book of their own screen; switching books never auto-plays
+- [x] 34. `feat(reader)`: on-screen volume buttons in readers while the volume keys turn pages and audio plays
+- [x] 35. `feat(gamification)`: "while the app was closed" message for missed finishes/badges
+- [x] 36. `feat(gamification)`: spine width from length (log scale), more height variety, ▶ badge on audiobooks
+- [x] 37. `feat(gamification)`: per-book story sheet when tapping a spine
+
 **Out of scope for this run:** evolving character / plant (Phase B), shop economy (Phase C), cloud sync, MOBI/AZW3, CBR.
