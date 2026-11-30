@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Monochrome status-bar icon: three book spines on a shelf. -->
+<!-- Monochrome status-bar icon. Generated from someday-shelf-FINAL-cobalt.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M4,6h3v12h-3z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M8.5,4h3v14h-3z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M13.2,6.6l2.9,-0.8l3,11.2l-2.9,0.8z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M3,19h18v1.5h-18z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4.396,6.684 L7.792,6.684 A0.221,0.221 0 0,1 8.013,6.906 L8.013,18.275 A0.221,0.221 0 0,1 7.792,18.497 L4.396,18.497 A0.221,0.221 0 0,1 4.174,18.275 L4.174,6.906 A0.221,0.221 0 0,1 4.396,6.684 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8.825,3.731 L12.517,3.731 A0.221,0.221 0 0,1 12.738,3.953 L12.738,18.275 A0.221,0.221 0 0,1 12.517,18.497 L8.825,18.497 A0.221,0.221 0 0,1 8.604,18.275 L8.604,3.953 A0.221,0.221 0 0,1 8.825,3.731 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.845,18.792 L21.45,18.792 A0.148,0.148 0 0,1 21.598,18.94 L21.598,20.269 A0.148,0.148 0 0,1 21.45,20.416 L2.845,20.416 A0.148,0.148 0 0,1 2.698,20.269 L2.698,18.94 A0.148,0.148 0 0,1 2.845,18.792 Z" />
+    <group>
+        <clip-path android:pathData="M0,0 H24 V24 H0 Z M14.953,15.396 A3.396,3.396 0 1,0 21.745,15.396 A3.396,3.396 0 1,0 14.953,15.396 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M13.247,6.174 L16.569,5.468 A0.221,0.221 0 0,1 16.831,5.639 L19.349,17.482 A0.221,0.221 0 0,1 19.178,17.745 L15.856,18.451 A0.221,0.221 0 0,1 15.594,18.28 L13.076,6.437 A0.221,0.221 0 0,1 13.247,6.174 Z" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M15.544,15.396 A2.805,2.805 0 1,1 21.155,15.396 A2.805,2.805 0 1,1 15.544,15.396 Z M17.316,13.772 L17.316,17.02 L19.973,15.396 Z" />
 </vector>

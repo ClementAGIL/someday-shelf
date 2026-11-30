@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon (monochrome) layer. Generated from someday-shelf-FINAL-cobalt.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M34.285,40.219 L43.09,40.219 A0.574,0.574 0 0,1 43.664,40.793 L43.664,70.27 A0.574,0.574 0 0,1 43.09,70.844 L34.285,70.844 A0.574,0.574 0 0,1 33.711,70.27 L33.711,40.793 A0.574,0.574 0 0,1 34.285,40.219 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M45.77,32.562 L55.34,32.562 A0.574,0.574 0 0,1 55.914,33.137 L55.914,70.27 A0.574,0.574 0 0,1 55.34,70.844 L45.77,70.844 A0.574,0.574 0 0,1 45.195,70.27 L45.195,33.137 A0.574,0.574 0 0,1 45.77,32.562 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30.266,71.609 L78.5,71.609 A0.383,0.383 0 0,1 78.883,71.992 L78.883,75.438 A0.383,0.383 0 0,1 78.5,75.82 L30.266,75.82 A0.383,0.383 0 0,1 29.883,75.438 L29.883,71.992 A0.383,0.383 0 0,1 30.266,71.609 Z" />
+    <group>
+        <clip-path android:pathData="M0,0 H108 V108 H0 Z M61.656,62.805 A8.805,8.805 0 1,0 79.266,62.805 A8.805,8.805 0 1,0 61.656,62.805 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M57.233,38.896 L65.845,37.066 A0.574,0.574 0 0,1 66.526,37.508 L73.053,68.213 A0.574,0.574 0 0,1 72.61,68.894 L63.998,70.724 A0.574,0.574 0 0,1 63.317,70.282 L56.79,39.577 A0.574,0.574 0 0,1 57.233,38.896 Z" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M63.188,62.805 A7.273,7.273 0 1,1 77.734,62.805 A7.273,7.273 0 1,1 63.188,62.805 Z M67.781,58.594 L67.781,67.016 L74.672,62.805 Z" />
+</vector>
