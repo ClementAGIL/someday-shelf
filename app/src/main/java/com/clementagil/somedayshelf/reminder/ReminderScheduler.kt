@@ -31,6 +31,18 @@ fun nextReminderTime(now: ZonedDateTime, minuteOfDay: Int, days: Set<DayOfWeek>)
     return null
 }
 
+/**
+ * The reminder occurrence a run at [now] belongs to: today's or yesterday's [minuteOfDay], whichever is
+ * closer, so a 23:30 reminder delivered at 00:10 still counts as the 23:30 one. Pure function.
+ */
+fun scheduledOccurrence(now: ZonedDateTime, minuteOfDay: Int): ZonedDateTime {
+    val time = LocalTime.of(minuteOfDay / 60, minuteOfDay % 60)
+    val today = now.toLocalDate()
+    return listOf(today, today.minusDays(1))
+        .map { ZonedDateTime.of(it, time, now.zone) }
+        .minBy { Duration.between(it, now).abs() }
+}
+
 /** Keeps exactly one pending reminder job, aimed at the next enabled day/time. */
 @Singleton
 class ReminderScheduler @Inject constructor(

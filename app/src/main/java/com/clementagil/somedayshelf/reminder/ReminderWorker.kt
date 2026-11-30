@@ -28,7 +28,6 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import java.time.Duration
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /** Posts the daily reading reminder, then schedules the next one. */
@@ -64,12 +63,13 @@ class ReminderWorker @AssistedInject constructor(
         days: Set<java.time.DayOfWeek>,
         smartSuppression: Boolean,
     ): Boolean {
-        if (now.dayOfWeek !in days) return false
+        val scheduled = scheduledOccurrence(now, minuteOfDay)
+        if (scheduled.dayOfWeek !in days) return false
         // WorkManager may run very late (phone off, Doze): a reminder hours after its time is noise.
-        val scheduled = now.toLocalDate().atStartOfDay(now.zone).plusMinutes(minuteOfDay.toLong())
         if (Duration.between(scheduled, now).abs() > MAX_LATENESS) return false
         if (smartSuppression) {
-            val startOfDay = LocalDate.now(ZoneId.systemDefault()).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            // "Already read today" refers to the reminder's day, even when it is delivered after midnight.
+            val startOfDay = scheduled.toLocalDate().atStartOfDay(now.zone).toInstant().toEpochMilli()
             if (sessionDao.getBetween(startOfDay, Long.MAX_VALUE).isNotEmpty()) return false
         }
         return true
